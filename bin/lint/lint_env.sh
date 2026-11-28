@@ -179,7 +179,7 @@ while SEP=' ' read -ra files; do
             exit 1
         fi
     done
-done <<<"$(find "$ROOT/.devcontainer" -type f)"
+done <<<"$(find "$ROOT/.devcontainer" -type f -not -path '*__pycache__*')"
 
 while SEP=' ' read -ra files; do
     for file in "${files[@]}"; do
@@ -187,7 +187,7 @@ while SEP=' ' read -ra files; do
             exit 1
         fi
     done
-done <<<"$(find "$ROOT/configs" -type f)"
+done <<<"$(find "$ROOT/configs" -type f -not -path '*__pycache__*')"
 
 while SEP=' ' read -ra files; do
     for file in "${files[@]}"; do
@@ -195,7 +195,7 @@ while SEP=' ' read -ra files; do
             exit 1
         fi
     done
-done <<<"$(find "$PKG" -type f -regex '.*/packages/[^/]*/[^/]*')"
+done <<<"$(find "$PKG" -type f -not -path '*__pycache__*' -regex '.*/packages/[^/]*/[^/]*')"
 
 cmd='{
     while (match($0, /\$[A-Z_]+[A-Z0-9_]*/)) {
@@ -209,7 +209,7 @@ while SEP=' ' read -ra files; do
             exit 1
         fi
     done
-done <<<"$(find "$ROOT/bin" -type f)"
+done <<<"$(find "$ROOT/bin" -type f -not -path '*__pycache__*')"
 
 while SEP=' ' read -ra files; do
     for file in "${files[@]}"; do
@@ -217,4 +217,4 @@ while SEP=' ' read -ra files; do
             exit 1
         fi
     done
-done <<<"$(find "$PKG" -type f -regex '.*/packages/[^/]*/bin/.*')"
+done <<<"$(find "$PKG" -type f -not -path '*__pycache__*' -regex '.*/packages/[^/]*/bin/.*')"
