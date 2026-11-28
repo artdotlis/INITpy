@@ -11,7 +11,7 @@ eval "$0"
 
 setup:
     bash "$BIN_INSTALL_UV"
-    bash "$BIN_INSTALL_PNPM"
+    if [ "${COMPONENT:-all}" != py ]; then bash "$BIN_INSTALL_PNPM"; fi
 
 prepare: setup
     case "${COMPONENT:-all}" in \
