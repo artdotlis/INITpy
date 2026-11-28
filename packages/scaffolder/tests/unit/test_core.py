@@ -28,6 +28,7 @@ def _args(tmp_path: Path, **overrides: object) -> ScaffoldArgs:
         "use_reuse": True,
         "use_docs": True,
         "use_monorepo": True,
+        "package_name": "my_project",
     }
     kwargs.update(overrides)
     return ScaffoldArgs(**kwargs)  # type: ignore[arg-type]
@@ -93,15 +94,15 @@ class TestRun:
     ) -> None:
         """Sanitize the project name into the package and dep-group names."""
         mocks, _ = pipeline
-        run(_args(tmp_path))
-        assert mocks["create_package"].call_args.args[1] == "my_project_pkg"
+        run(_args(tmp_path, package_name=None))
+        assert mocks["create_package"].call_args.args[1] == "my_project"
         pkg_ctx = mocks["create_package"].call_args.args[2]
-        assert pkg_ctx["package_name"] == "my_project_pkg"
+        assert pkg_ctx["package_name"] == "my_project"
         assert pkg_ctx["version"] == "0.1.0"
         root_ctx = mocks["correct_core_project"].call_args.args[1]
         assert root_ctx["project_name"] == "My Project"
         assert root_ctx["project_slug"] == "my-project"
-        assert root_ctx["dep_name"] == "my-project-pkg"
+        assert root_ctx["dep_name"] == "my-project"
 
     def test_passes_metadata_to_collaborators(
         self, tmp_path: Path, pipeline: tuple[dict[str, MagicMock], list[str]]

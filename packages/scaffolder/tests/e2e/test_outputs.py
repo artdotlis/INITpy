@@ -22,7 +22,8 @@ from scaffolder.scaffold.core import run
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 _PROJECT = "My Project"
-_PKG = "my_project_pkg"
+_PKG = "my_project"
+_PKG_MONO = "my_package"
 
 _VARIANTS = [
     (monorepo, docs, reuse)
@@ -85,6 +86,7 @@ def scaffold(
             use_reuse=use_reuse,
             use_docs=use_docs,
             use_monorepo=use_monorepo,
+            package_name=("My Package" if use_monorepo else None),
         )
         return run(args)
 
@@ -109,7 +111,8 @@ class TestAllVariants:
     ) -> None:
         """Generate the project and check the simple output expectations."""
         path = scaffold(use_monorepo=use_monorepo, use_docs=use_docs, use_reuse=use_reuse)
-        pkg_dir = path / "packages" / _PKG if use_monorepo else path
+        pkg = _PKG_MONO if use_monorepo else _PKG
+        pkg_dir = path / "packages" / pkg if use_monorepo else path
 
         assert path.is_dir()
         assert (path / ".git").is_dir()
@@ -121,9 +124,9 @@ class TestAllVariants:
         assert (path / "docker-compose.yml").is_file()
         assert not (path / "configs" / "docker" / "prod.Dockerfile").exists()
 
-        assert (pkg_dir / "src" / _PKG / "main.py").is_file()
-        assert (pkg_dir / "src" / _PKG / "py.typed").is_file()
-        assert (pkg_dir / "tests" / "unit" / f"test_{_PKG}.py").is_file()
+        assert (pkg_dir / "src" / pkg / "main.py").is_file()
+        assert (pkg_dir / "src" / pkg / "py.typed").is_file()
+        assert (pkg_dir / "tests" / "unit" / f"test_{pkg}.py").is_file()
 
         assert (path / "packages").is_dir() is use_monorepo
         assert (path / "package.json").is_file() is use_monorepo
@@ -164,9 +167,10 @@ class TestAllVariants:
     ) -> None:
         """Point the package pyproject at the generated package."""
         path = scaffold(use_monorepo=use_monorepo, use_docs=use_docs, use_reuse=use_reuse)
-        pkg_dir = path / "packages" / _PKG if use_monorepo else path
+        pkg = _PKG_MONO if use_monorepo else _PKG
+        pkg_dir = path / "packages" / pkg if use_monorepo else path
         pyproject = tomllib.loads((pkg_dir / "pyproject.toml").read_text())
-        assert pyproject["project"]["name"] == _PKG
+        assert pyproject["project"]["name"] == pkg
         assert pyproject["project"]["version"] == "0.1.0"
         assert pyproject["project"]["description"] == "A demo"
 

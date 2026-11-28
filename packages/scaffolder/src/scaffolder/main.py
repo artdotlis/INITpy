@@ -11,6 +11,7 @@ import sys
 from pathlib import Path
 
 from reuse.project import LICENSE_MAP
+from shared_utils.core.names import sanitize_package_name
 
 from scaffolder.scaffold.core import ScaffoldArgs, run
 
@@ -29,13 +30,17 @@ def _prompt_yes_no(prompt: str, /) -> bool:
         print("❌ Please answer y or n", file=sys.stderr)
 
 
-def _prompt_project_name() -> str:
-    """Prompt for a project name of at least 3 characters."""
+def _prompt_project_name(output_dir: str, /) -> str:
+    """Prompt for a project name that is not already a folder in output_dir."""
     while True:
         project_name = input("Project name: ").strip()
-        if len(project_name) >= 3:
-            return project_name
-        print("❌ Must be at least 3 characters", file=sys.stderr)
+        if len(project_name) < 3:
+            print("❌ Must be at least 3 characters", file=sys.stderr)
+            continue
+        if (Path(output_dir) / project_name).is_dir():
+            print(f"❌ '{project_name}' already exists in {output_dir}", file=sys.stderr)
+            continue
+        return project_name
 
 
 def _prompt_non_empty(prompt: str, /) -> str:
@@ -55,6 +60,25 @@ def _prompt_output_dir() -> str:
     return _prompt_non_empty("Output directory: ")
 
 
+def _prompt_package_name(project_name: str, use_monorepo: bool, /) -> str:
+    """Prompt for a package name, defaulting to the project name.
+
+    In a monorepo the name must differ from the project name so the package
+    and the root project do not collide; in a Python-only layout the package
+    is the project itself, so it may match.
+    """
+    project = sanitize_package_name(project_name)
+    while True:
+        raw = input(f"Package name [{project_name}]: ").strip()
+        if not raw:
+            raw = project_name
+        package_name = raw
+        if use_monorepo and sanitize_package_name(package_name) == project:
+            print("❌ Package name must differ from the project name", file=sys.stderr)
+            continue
+        return package_name
+
+
 def _prompt_license() -> str:
     """Prompt until a valid SPDX license is selected."""
     examples = random.sample(list(LICENSE_MAP.keys()), 6)
@@ -72,9 +96,9 @@ def run_cli() -> None:
     print("📦 INITpy Project Scaffolder")
     print("─" * 40)
 
-    project_name = _prompt_project_name()
-    project_description = _prompt_non_empty("Project description: ")
     output_dir = _prompt_output_dir()
+    project_name = _prompt_project_name(output_dir)
+    project_description = _prompt_non_empty("Project description: ")
     author_name = _prompt_non_empty("Author name: ")
     author_email = _prompt_non_empty("Author email: ")
     copyright = _prompt_non_empty("Copyright holder: ")
@@ -84,6 +108,7 @@ def run_cli() -> None:
     use_docs = use_monorepo
     if not use_monorepo:
         print("Python-only layout: docs and node tooling dropped")
+    package_name = _prompt_package_name(project_name, use_monorepo)
 
     try:
         result = run(
@@ -98,6 +123,7 @@ def run_cli() -> None:
                 use_reuse=use_reuse,
                 use_docs=use_docs,
                 use_monorepo=use_monorepo,
+                package_name=package_name,
             )
         )
         print(f"\n✅ '{project_name}' → {result.absolute()}")

@@ -65,6 +65,8 @@ class ScaffoldArgs:
     """Whether to keep the docs (VitePress) subpackage."""
     use_monorepo: bool
     """Whether to keep the uv workspace (``packages/``) layout."""
+    package_name: str | None = None
+    """Package name; when None it is derived from the project name."""
 
 
 def run(args: ScaffoldArgs) -> Path:
@@ -86,7 +88,7 @@ def run(args: ScaffoldArgs) -> Path:
     use_reuse = args.use_reuse
     use_monorepo = args.use_monorepo
     use_docs = args.use_docs and use_monorepo
-    package_name = f"{sanitize_package_name(project_name)}_pkg"
+    package_name = sanitize_package_name(args.package_name or project_name)
     dep_name = sanitize_package_name_dep_group(package_name)
     output_path = Path(output_dir) / project_name
     if output_path.exists() and any(output_path.iterdir()):

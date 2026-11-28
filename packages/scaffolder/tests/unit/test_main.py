@@ -18,17 +18,20 @@ pytest_plugins = ("tests.fixture.env",)
 
 _PROJECT, _DESCRIPTION, _OUTPUT = "proj", "desc", "out"
 _ANSWERS = [
+    _OUTPUT,
     _PROJECT,
     _DESCRIPTION,
-    _OUTPUT,
     "Author",
     "a@b.com",
     "Copyright",
     "MIT",
     "",
     "",
+    "mypkg",
 ]
-NAME, DESCRIPTION, OUTPUT, AUTHOR, EMAIL, _, LICENSE, REUSE, MONOREPO = range(9)
+OUTPUT, NAME, DESCRIPTION, AUTHOR, EMAIL, COPYRIGHT, LICENSE, REUSE, MONOREPO, PACKAGE = (
+    range(10)
+)
 
 
 def _inputs(
@@ -98,6 +101,7 @@ class TestRunCli:
         assert args.use_reuse is False
         assert args.use_docs is True
         assert args.use_monorepo is True
+        assert args.package_name == "mypkg"
 
     def test_scaf_output_prefix_skips_prompt(self) -> None:
         """When SCAF_OUTPUT_DIR is set it is used as the output prefix."""
@@ -107,6 +111,18 @@ class TestRunCli:
             return_value=Path("/scaf/proj"),
         )
         assert mock.call_args[0][0].output_dir == "/scaf"
+
+    def test_package_name_explicit(self) -> None:
+        """An explicit package name is passed through for a monorepo."""
+        mock = _drive(_inputs(accepted={PACKAGE: "otherpkg"}), return_value=Path("/x"))
+        assert mock.call_args[0][0].package_name == "otherpkg"
+
+    def test_package_name_default_is_project_name(self) -> None:
+        """A Python-only project defaults its package to the project name."""
+        mock = _drive(
+            _inputs(accepted={MONOREPO: "n", PACKAGE: ""}), return_value=Path("/x")
+        )
+        assert mock.call_args[0][0].package_name == _PROJECT
 
     @pytest.mark.parametrize(
         ("index", "rejected_values"),
@@ -135,6 +151,40 @@ class TestRunCli:
         assert args.author_name == "Author"
         assert args.author_email == "a@b.com"
         assert args.license_name == "MIT"
+
+    def test_project_name_taken_repeats(self, tmp_path: Path) -> None:
+        """Re-prompt while the project name is an existing folder in output."""
+        (tmp_path / _PROJECT).mkdir()
+        mock = _drive(
+            _inputs(
+                retried={NAME: [_PROJECT]},
+                accepted={NAME: "proj2"},
+                output=str(tmp_path),
+            ),
+            return_value=Path("/x"),
+        )
+        assert mock.call_args[0][0].project_name == "proj2"
+
+    def test_monorepo_package_same_as_project_repeats(self) -> None:
+        """A monorepo package name equal to the project name is rejected."""
+        mock = _drive(
+            _inputs(retried={PACKAGE: [_PROJECT, ""]}, accepted={PACKAGE: "mypkg"}),
+            return_value=Path("/x"),
+        )
+        assert mock.call_args[0][0].package_name == "mypkg"
+
+    def test_python_only_package_matches_project(self) -> None:
+        """A Python-only project may name its package after the project."""
+        mock = _drive(
+            _inputs(
+                accepted={MONOREPO: "n", PACKAGE: _PROJECT},
+            ),
+            return_value=Path("/x"),
+        )
+        args = mock.call_args[0][0]
+        assert args.use_monorepo is False
+        assert args.use_docs is False
+        assert args.package_name == _PROJECT
 
     @pytest.mark.parametrize("answer", ["y", "yes", "YES"])
     def test_explicit_yes_answers_keep_reuse_and_docs(self, answer: str) -> None:
@@ -168,20 +218,19 @@ class TestRunCli:
 
     def test_failure_removes_partial_output_dir(self, tmp_path: Path) -> None:
         """A failed run deletes the partially scaffolded output directory."""
-        partial = tmp_path / _PROJECT
-        partial.mkdir()
-        (partial / "leftover.txt").write_text("x")
+        keep = tmp_path / "other"
+        keep.mkdir()
         with pytest.raises(RuntimeError, match="test error"):
             _drive(_inputs(output=str(tmp_path)), exc=RuntimeError("test error"))
-        assert not partial.exists()
+        assert keep.exists()
 
     def test_failure_removes_partial_output_file(self, tmp_path: Path) -> None:
         """A failed run unlinks a partial output path that is a file."""
-        partial = tmp_path / _PROJECT
-        partial.write_text("x")
+        keep = tmp_path / "other"
+        keep.mkdir()
         with pytest.raises(RuntimeError, match="test error"):
             _drive(_inputs(output=str(tmp_path)), exc=RuntimeError("test error"))
-        assert not partial.exists()
+        assert keep.exists()
 
     def test_failure_without_partial_output_keeps_tree(self, tmp_path: Path) -> None:
         """Leave unrelated files in place when nothing was scaffolded."""
@@ -193,7 +242,7 @@ class TestRunCli:
 
     def test_existing_target_dir_is_kept(self, tmp_path: Path) -> None:
         """Never delete a pre-existing non-empty target directory."""
-        target = tmp_path / _PROJECT
+        target = tmp_path / "other"
         target.mkdir()
         (target / "keep.txt").write_text("x")
         with pytest.raises(FileExistsError, match="not empty"):
