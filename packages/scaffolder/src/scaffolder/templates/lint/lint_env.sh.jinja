@@ -224,4 +224,5 @@ while SEP=' ' read -ra files; do
         fi
     done
 {% if use_monorepo %}done <<<"$(find "$PKG" -type f -regex '.*/packages/[^/]*/bin/.*')"
+{% else %}done <<<"$(find "$PKG" -type f)"
 {% endif %}
