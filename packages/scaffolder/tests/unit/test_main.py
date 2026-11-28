@@ -117,12 +117,13 @@ class TestRunCli:
         mock = _drive(_inputs(accepted={PACKAGE: "otherpkg"}), return_value=Path("/x"))
         assert mock.call_args[0][0].package_name == "otherpkg"
 
-    def test_package_name_default_is_project_name(self) -> None:
-        """A Python-only project defaults its package to the project name."""
+    def test_monorepo_requires_package_name(self) -> None:
+        """An empty monorepo package name is rejected until one is given."""
         mock = _drive(
-            _inputs(accepted={MONOREPO: "n", PACKAGE: ""}), return_value=Path("/x")
+            _inputs(retried={PACKAGE: [""], }, accepted={PACKAGE: "mypkg"}),
+            return_value=Path("/x"),
         )
-        assert mock.call_args[0][0].package_name == _PROJECT
+        assert mock.call_args[0][0].package_name == "mypkg"
 
     @pytest.mark.parametrize(
         ("index", "rejected_values"),
@@ -173,12 +174,10 @@ class TestRunCli:
         )
         assert mock.call_args[0][0].package_name == "mypkg"
 
-    def test_python_only_package_matches_project(self) -> None:
-        """A Python-only project may name its package after the project."""
+    def test_python_only_package_is_project(self) -> None:
+        """A Python-only project uses the project name as its package."""
         mock = _drive(
-            _inputs(
-                accepted={MONOREPO: "n", PACKAGE: _PROJECT},
-            ),
+            _inputs(accepted={MONOREPO: "n"}, skipped=(PACKAGE,)),
             return_value=Path("/x"),
         )
         args = mock.call_args[0][0]

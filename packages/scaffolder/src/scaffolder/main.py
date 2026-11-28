@@ -61,22 +61,24 @@ def _prompt_output_dir() -> str:
 
 
 def _prompt_package_name(project_name: str, use_monorepo: bool, /) -> str:
-    """Prompt for a package name, defaulting to the project name.
+    """Prompt for a package name, required only in a monorepo layout.
 
-    In a monorepo the name must differ from the project name so the package
-    and the root project do not collide; in a Python-only layout the package
-    is the project itself, so it may match.
+    A Python-only project is its own package, so the project name is used
+    without prompting. In a monorepo the package sits under the root project,
+    so the name is required and must differ from the project name.
     """
+    if not use_monorepo:
+        return project_name
     project = sanitize_package_name(project_name)
     while True:
-        raw = input(f"Package name [{project_name}]: ").strip()
+        raw = input("Package name: ").strip()
         if not raw:
-            raw = project_name
-        package_name = raw
-        if use_monorepo and sanitize_package_name(package_name) == project:
+            print("❌ Package name is required for a monorepo", file=sys.stderr)
+            continue
+        if sanitize_package_name(raw) == project:
             print("❌ Package name must differ from the project name", file=sys.stderr)
             continue
-        return package_name
+        return raw
 
 
 def _prompt_license() -> str:
