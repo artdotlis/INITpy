@@ -115,8 +115,7 @@ check_name_rev_occurrence() {
                 fi
             done
             if [[ "$found" = 0 ]]; then
-                check_name_occurrence "$name" 1
-                if [[ "$?" = 1 ]]; then
+                if ! check_name_occurrence "$name" 1; then
                     echo "[FAIL] could not find $name -> $1"
                     return 1
                 fi
@@ -173,29 +172,23 @@ if ! check_name_rev_occurrence "$ROOT/docker-compose.yml" "$cmd"; then
     exit 1
 fi
 
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$ROOT/.devcontainer" -type f -not -path '*__pycache__*')"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$ROOT/.devcontainer" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*')"
 
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$ROOT/configs" -type f -not -path '*__pycache__*')"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$ROOT/configs" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*')"
 
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$PKG" -type f -not -path '*__pycache__*' -regex '.*/packages/[^/]*/[^/]*')"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$PKG" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*' -regex '.*/packages/[^/]*/[^/]*')"
 
 cmd='{
     while (match($0, /\$[A-Z_]+[A-Z0-9_]*/)) {
@@ -203,18 +196,14 @@ cmd='{
         $0 = substr($0, RSTART+RLENGTH)
     }
 }'
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$ROOT/bin" -type f -not -path '*__pycache__*')"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$ROOT/bin" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*')"
 
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$PKG" -type f -not -path '*__pycache__*' -regex '.*/packages/[^/]*/bin/.*')"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$PKG" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*' -regex '.*/packages/[^/]*/bin/.*')"

@@ -174,6 +174,27 @@ class TestAllVariants:
         assert pyproject["project"]["version"] == "0.1.0"
         assert pyproject["project"]["description"] == "A demo"
 
+    @pytest.mark.parametrize(("use_monorepo", "use_docs", "use_reuse"), _VARIANTS)
+    def test_shell_scripts_parse(
+        self,
+        scaffold: Callable[..., Path],
+        use_monorepo: bool,
+        use_docs: bool,
+        use_reuse: bool,
+    ) -> None:
+        """Every generated shell script parses (catches unclosed loops/conditionals)."""
+        path = scaffold(use_monorepo=use_monorepo, use_docs=use_docs, use_reuse=use_reuse)
+        shell = shutil.which("bash") or "/bin/bash"
+        for script in sorted(path.rglob("*.sh")):
+            result = subprocess.run(  # noqa: S603
+                [shell, "-n", str(script)],
+                capture_output=True,
+                text=True,
+            )
+            assert result.returncode == 0, (
+                f"bash -n failed for {script.relative_to(path)}: {result.stderr.strip()}"
+            )
+
 
 class TestFailingInput:
     """One test for the failure output."""

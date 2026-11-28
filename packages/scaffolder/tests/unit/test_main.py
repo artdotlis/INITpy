@@ -120,7 +120,12 @@ class TestRunCli:
     def test_monorepo_requires_package_name(self) -> None:
         """An empty monorepo package name is rejected until one is given."""
         mock = _drive(
-            _inputs(retried={PACKAGE: [""], }, accepted={PACKAGE: "mypkg"}),
+            _inputs(
+                retried={
+                    PACKAGE: [""],
+                },
+                accepted={PACKAGE: "mypkg"},
+            ),
             return_value=Path("/x"),
         )
         assert mock.call_args[0][0].package_name == "mypkg"
