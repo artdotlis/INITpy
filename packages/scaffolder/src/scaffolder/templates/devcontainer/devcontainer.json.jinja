@@ -1,6 +1,6 @@
 {
     "customizations": {},
-    "dockerComposeFile": ["../docker-compose.yml", "dev.docker-compose.yml"],
+    "dockerComposeFile": ["../docker-compose.yml"],
     "initializeCommand": "if [ ! -f .env ]; then cat package.env > .env; fi",
     "name": "{{ project_name }}",
     "postAttachCommand": "just prepare",

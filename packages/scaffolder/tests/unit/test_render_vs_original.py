@@ -118,8 +118,21 @@ class TestRenderMatchesOriginal:
         devcontainer_devcontainer_json_jinja: Any,
         context: dict[str, object],
     ) -> None:
-        """``devcontainer/devcontainer.json.jinja`` -> the devcontainer config."""
-        _assert_render_matches(devcontainer_devcontainer_json_jinja, context)
+        """``devcontainer/devcontainer.json.jinja`` -> the devcontainer config.
+
+        The full file cannot match: the original is the INITpy repo itself, where
+        the root compose is the production scaffolder service and the dev
+        container adds ``dev.docker-compose.yml``. A generated project has no
+        production compose, so ``remove_prod_docker`` promotes the dev compose to
+        the root and the template emits only that single compose file.
+        """
+        rendered = devcontainer_devcontainer_json_jinja.render(context)
+        original = devcontainer_devcontainer_json_jinja.target_path.read_text()
+        original_single = original.replace(
+            '["../docker-compose.yml", "dev.docker-compose.yml"]',
+            '["../docker-compose.yml"]',
+        )
+        assert rendered == original_single
 
     def test_github_mac_win_test_yml(
         self, github_mac_win_test_yml_jinja: Any, context: dict[str, object]
