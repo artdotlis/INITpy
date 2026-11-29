@@ -4,6 +4,95 @@ SPDX-FileCopyrightText: 2026 Artur Lissin
 SPDX-License-Identifier: CC0-1.0
 -->
 
+## v2026.11.0 (2026-11-29)
+
+### Feat
+
+- **scaffolder**: prompt for package name and validate project name
+- **scaffolder**: prompt for package name and validate project name
+- **docs**: type-check the VitePress theme with TypeScript 7.1
+- **docs**: pick sidebar icon+tone as one preset
+- **docs**: add icon library with tone per icon
+- **docs**: use Phosphor icons for the VitePress sidebar
+- **scaffolder**: add no-monorepo single-package mode
+- **scaffolder**: prune empty lefthook jobs and set user license in licenses.sh
+- add use_docs opt-out to strip all Vitepress docs wiring
+- **scaffolder**: scope commitizen version_files to new package
+- drop production docker from scaffolded projects
+- **scaffolder**: set COPYRIGHT from user input in new projects
+- **scaffolder**: run scaffolder in the production container
+- **scaffolder**: wire single-package tests in scaffolded projects
+- add project dependencies lock
+- move run_cli to main
+- refactor license config, SPDX stripping, and CLI validation
+- restructure into scaffold sub-package and extract shared utilities
+- rename pkg1 to scaffolder and add project automation scripts
+
+### Fix
+
+- **scaffolder**: drop stray param from com recipe
+- **scaffolder**: exclude **pycache** from lint_env reverse scan
+- **scaffolder**: close lint_env loop for Python-only layout
+- **build**: pin .python-version to the project Python
+- **build**: skip Node tooling for py-only prepare
+- **scaffolder**: reference single compose in devcontainer config
+- **scaffolder**: support legacy production Dockerfile layout
+- correct pnpm home installation
+- **scaffolder**: mirror lint and typecheck fixes in templates
+- **bump**: anchor changelogs safely and refuse empty releases
+- **bump**: detect semver versions and migrate them to calver
+- **bump**: fetch tags before computing next calver version
+- **lint**: make license checks robust to optional files and drift
+- close the lint gate and align templates with the repo
+- **scaffolder**: sync docs and workspace templates with current deps
+- point pip symlink at the installed pip version
+- sidebar icons during navigation
+- add missing exclude to lefthook template
+- **shared_utils**: drop dead LICENSES entry from .dockerignore
+- **scaffolder**: retarget coverage config at new package
+- **scaffolder**: harden docs Makefile target removal
+- restore docs output path, fix embeds, and clean dead configuration
+- correct node installation
+- correct env replacement
+- **shared-utils**: set local git identity for scaffold init commit
+- **scaffolder**: only rewrite project version in set_version
+- **make**: correct run-lock target name typo
+- **shellcheck**: move SC2294 from global to per-line disable in wrap.sh
+- **shell**: quote lefthook vars and enable set -a for env export
+- remove packages import
+- correct pyptoject keys
+- correct project scaffolding
+
+### Refactor
+
+- **scaffolder**: harden lint_env shell and add parse test
+- **scaffolder**: derive docs from monorepo choice
+- **justfile**: expand set shell to multiline and sync template
+- **justfile**: rename dev to prepare and add component dispatch
+- **scaffolder**: drop the unused justfile license template
+- **docs**: use vite aliases for theme imports
+- move prod Dockerfile to configs/docker and tighten linting
+- tighten docstrings, guard paths, remove redundancy
+- **scaffolder**: emit config files from whole-file jinja templates
+- change docker build path
+- move update to prepare step
+- **compose**: rename deploy service to scaffolder
+- idle containers with sleep infinity
+- simplify **init**.py and reorganize shared_utils subpackages
+- split monolithic files helpers into focused modules
+- drop redundant exists() guards and tidy clone target cleanup
+- **scaffolder**: drop redundant file-existence guards
+- move structure-agnostic file utils into shared_utils
+- add prettier config and wire it into lefthook
+- convert docs config to TypeScript and restructure
+- restructure deploy/user.sh and fix shellcheck warnings
+- consolidate tests and docs recipes into dev
+- **scaffolder**: extract ScaffoldArgs and add reuse toggle
+- **tests**: hoist in-function imports to module top
+- restructure scaffold, shared_utils, and CLI
+- replace Makefile CI logic with lefthook hooks
+- simplify project structure and dependencies
+
 ## v0.11.0 (2026-10-02)
 
 ### Feat

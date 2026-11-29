@@ -8,7 +8,7 @@ SPDX-License-Identifier: CC0-1.0
 
 ### A Bare-Bone Python Monorepo Template
 
-[![release: 0.11.0](https://img.shields.io/badge/rel-0.11.0-blue.svg?style=flat-square)](https://github.com/artdotlis/INITpy)
+[![release: 2026.11.0](https://img.shields.io/badge/rel-2026.11.0-blue.svg?style=flat-square)](https://github.com/artdotlis/INITpy)
 [![License: Unlicense](https://img.shields.io/badge/License-Unlicense-green.svg?style=flat-square)](https://unlicense.org)
 [![Documentation Status](https://img.shields.io/badge/docs-GitHub-blue.svg?style=flat-square)](https://artdotlis.github.io/INITpy/)
 
