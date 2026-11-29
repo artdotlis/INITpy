@@ -9,6 +9,7 @@ renders the template with the current project's ``context`` and compares it
 byte-for-byte to the original file it reproduces. Any drift is a failure.
 """
 
+import re
 from typing import Any
 
 import pytest
@@ -23,6 +24,22 @@ def _assert_render_matches(template: Any, context: dict[str, object]) -> None:
     assert rendered == original, (
         f"drift: {template.name} render != original {template.target}"
     )
+
+
+def _recipe_headers(justfile: str) -> list[str]:
+    """Return the justfile recipe header lines (``name[:params]:``).
+
+    Args:
+        justfile: The justfile content to scan.
+    """
+    pattern = re.compile(r"^[\w-]+(?:\s+[\w-]+)*:\s*$")
+    lines = justfile.splitlines()
+    return [
+        line
+        for line in lines
+        if line and not line[0].isspace() and not line.startswith("set")
+        if pattern.match(line)
+    ]
 
 
 class TestRenderMatchesOriginal:
@@ -80,6 +97,10 @@ class TestRenderMatchesOriginal:
         rendered_prefix = rendered.split(package_line, 1)[0]
         assert rendered_prefix in original
         assert package_line in rendered
+
+        rendered_headers = _recipe_headers(rendered)
+        original_headers = set(_recipe_headers(original))
+        assert all(h in original_headers for h in rendered_headers)
 
     def test_root_gitignore(
         self, root_gitignore_jinja: Any, context: dict[str, object]
