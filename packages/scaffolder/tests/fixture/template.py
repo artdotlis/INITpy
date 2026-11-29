@@ -356,4 +356,6 @@ def context() -> dict[str, object]:
         "use_reuse": True,
         "use_docs": True,
         "use_monorepo": True,
+        "use_copyright": False,
+        "use_year": False,
     }

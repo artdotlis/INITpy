@@ -67,6 +67,10 @@ class ScaffoldArgs:
     """Whether to keep the uv workspace (``packages/``) layout."""
     package_name: str | None = None
     """Package name; when None it is derived from the project name."""
+    use_copyright: bool = False
+    """Whether the license text carries a copyright-holder placeholder."""
+    use_year: bool = False
+    """Whether the license text carries a year placeholder."""
 
 
 def run(args: ScaffoldArgs) -> Path:
@@ -88,8 +92,11 @@ def run(args: ScaffoldArgs) -> Path:
     use_reuse = args.use_reuse
     use_monorepo = args.use_monorepo
     use_docs = args.use_docs and use_monorepo
+    use_copyright = args.use_copyright
+    use_year = args.use_year
     package_name = sanitize_package_name(args.package_name or project_name)
     dep_name = sanitize_package_name_dep_group(package_name)
+    year = datetime.now().year
     output_path = Path(output_dir) / project_name
     if output_path.exists() and any(output_path.iterdir()):
         raise FileExistsError(f"target directory not empty: {output_path}")
@@ -102,7 +109,7 @@ def run(args: ScaffoldArgs) -> Path:
         "author_name": author_name,
         "author_email": author_email,
         "copyright_holder": copyright,
-        "year": datetime.now().year,
+        "year": year,
     }
     root_ctx = {
         **package_ctx,
@@ -115,6 +122,8 @@ def run(args: ScaffoldArgs) -> Path:
         "use_reuse": use_reuse,
         "use_docs": use_docs,
         "use_monorepo": use_monorepo,
+        "use_copyright": use_copyright,
+        "use_year": use_year,
     }
 
     ref = clone_ref()
@@ -159,7 +168,7 @@ def run(args: ScaffoldArgs) -> Path:
     strip_spdx_headers(output_path)
 
     print("[scaffolder] configuring licenses ...")
-    configure_licenses(output_path, license_name)
+    configure_licenses(output_path, license_name, copyright_holder=copyright, year=year)
 
     print("[scaffolder] removing production docker ...")
     remove_prod_docker(output_path)

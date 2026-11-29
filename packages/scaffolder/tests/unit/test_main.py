@@ -23,13 +23,13 @@ _ANSWERS = [
     _DESCRIPTION,
     "Author",
     "a@b.com",
-    "Copyright",
     "MIT",
     "",
+    "Copyright",
     "",
     "mypkg",
 ]
-OUTPUT, NAME, DESCRIPTION, AUTHOR, EMAIL, COPYRIGHT, LICENSE, REUSE, MONOREPO, PACKAGE = (
+OUTPUT, NAME, DESCRIPTION, AUTHOR, EMAIL, LICENSE, REUSE, COPYRIGHT, MONOREPO, PACKAGE = (
     range(10)
 )
 
@@ -68,6 +68,7 @@ def _drive(
     scaf_output_dir: str | None = None,
     return_value: Path | None = None,
     exc: Exception | None = None,
+    copyright_flags: tuple[bool, bool] = (True, True),
 ) -> MagicMock:
     """Drive run_cli with mocked io; return the run() mock."""
     env = nullcontext()
@@ -76,6 +77,10 @@ def _drive(
     with (
         patch("builtins.input", side_effect=inputs.splitlines()),
         patch("scaffolder.main.run") as mock_run,
+        patch(
+            "scaffolder.main.license_copyright_flags",
+            return_value=copyright_flags,
+        ),
         patch("sys.stdout", new=io.StringIO()),
         env,
     ):
@@ -102,6 +107,8 @@ class TestRunCli:
         assert args.use_docs is True
         assert args.use_monorepo is True
         assert args.package_name == "mypkg"
+        assert args.use_copyright is True
+        assert args.use_year is True
 
     def test_scaf_output_prefix_skips_prompt(self) -> None:
         """When SCAF_OUTPUT_DIR is set it is used as the output prefix."""
@@ -111,6 +118,49 @@ class TestRunCli:
             return_value=Path("/scaf/proj"),
         )
         assert mock.call_args[0][0].output_dir == "/scaf"
+
+    def test_no_copyright_license_defaults_to_author(self) -> None:
+        """No placeholders and no reuse skips the prompt and uses the author."""
+        mock = _drive(
+            _inputs(accepted={REUSE: "n"}, skipped=(COPYRIGHT,)),
+            return_value=Path("/x"),
+            copyright_flags=(False, False),
+        )
+        args = mock.call_args[0][0]
+        assert args.copyright == "Author"
+        assert args.use_copyright is False
+        assert args.use_year is False
+        assert args.license_name == "MIT"
+
+    def test_reuse_needs_copyright_without_placeholder(self) -> None:
+        """Reuse headers need a holder even when the license has none."""
+        mock = _drive(
+            _inputs(),
+            return_value=Path("/x"),
+            copyright_flags=(False, False),
+        )
+        args = mock.call_args[0][0]
+        assert args.use_reuse is True
+        assert args.use_copyright is False
+        assert args.use_year is False
+        assert args.copyright == "Copyright"
+
+    def test_year_only_license_still_checks_year(self) -> None:
+        """A year-only placeholder keeps the year flag without the holder."""
+        mock = _drive(
+            _inputs(accepted={REUSE: "n"}, skipped=(COPYRIGHT,)),
+            return_value=Path("/x"),
+            copyright_flags=(False, True),
+        )
+        args = mock.call_args[0][0]
+        assert args.use_copyright is False
+        assert args.use_year is True
+        assert args.copyright == "Author"
+
+    def test_copyright_requested_for_placeholder_license(self) -> None:
+        """A license with placeholders asks for the copyright holder."""
+        mock = _drive(_inputs(), return_value=Path("/x"))
+        assert mock.call_args[0][0].copyright == "Copyright"
 
     def test_package_name_explicit(self) -> None:
         """An explicit package name is passed through for a monorepo."""

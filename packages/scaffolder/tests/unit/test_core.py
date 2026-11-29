@@ -4,6 +4,7 @@
 
 """Unit tests for scaffolder.scaffold.core."""
 
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import MagicMock
 from unittest.mock import patch
@@ -28,6 +29,8 @@ def _args(tmp_path: Path, **overrides: object) -> ScaffoldArgs:
         "use_reuse": True,
         "use_docs": True,
         "use_monorepo": True,
+        "use_copyright": True,
+        "use_year": True,
         "package_name": "my_project",
     }
     kwargs.update(overrides)
@@ -110,7 +113,12 @@ class TestRun:
         """Pass license and author data to their handlers."""
         mocks, _ = pipeline
         result = run(_args(tmp_path))
-        mocks["configure_licenses"].assert_called_once_with(result, "MIT")
+        mocks["configure_licenses"].assert_called_once_with(
+            result,
+            "MIT",
+            copyright_holder="2026 Ann",
+            year=datetime.now().year,
+        )
         mocks["init_and_commit"].assert_called_once_with(result, "Ann", "ann@example.com")
 
     def test_runs_steps_in_order(

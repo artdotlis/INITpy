@@ -216,4 +216,22 @@ if ! reuse lint; then
 fi
 
 {% endif %}
+{% if use_copyright %}
+if [[ -z "${COPYRIGHT:-}" ]]; then
+    echo "COPYRIGHT is not set or is empty"
+    exit 1
+fi
+if ! grep -qF -e "$COPYRIGHT" "$ROOT/LICENSE"; then
+    echo "LICENSE does not contain COPYRIGHT"
+    exit 1
+fi
+echo "[OK] LICENSE contains COPYRIGHT"
+{% endif %}
+{% if use_year %}
+if ! grep -qF -e "{{ year }}" "$ROOT/LICENSE"; then
+    echo "LICENSE does not contain the copyright year"
+    exit 1
+fi
+echo "[OK] LICENSE contains the copyright year"
+{% endif %}
 set +a

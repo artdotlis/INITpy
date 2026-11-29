@@ -14,6 +14,7 @@ from reuse.project import LICENSE_MAP
 from shared_utils.core.names import sanitize_package_name
 
 from scaffolder.scaffold.core import ScaffoldArgs, run
+from scaffolder.scaffold.licenses import license_copyright_flags
 
 
 def _prompt_yes_no(prompt: str, /) -> bool:
@@ -103,9 +104,12 @@ def run_cli() -> None:
     project_description = _prompt_non_empty("Project description: ")
     author_name = _prompt_non_empty("Author name: ")
     author_email = _prompt_non_empty("Author email: ")
-    copyright = _prompt_non_empty("Copyright holder: ")
     license_name = _prompt_license()
+    needs_copyright, needs_year = license_copyright_flags(license_name)
     use_reuse = _prompt_yes_no("Use reuse tooling? [Y/n] ")
+    copyright_holder = author_name
+    if needs_copyright or use_reuse:
+        copyright_holder = _prompt_non_empty("Copyright holder: ")
     use_monorepo = _prompt_yes_no("Use monorepo layout? [Y/n] ")
     use_docs = use_monorepo
     if not use_monorepo:
@@ -121,11 +125,13 @@ def run_cli() -> None:
                 author_email=author_email,
                 license_name=license_name,
                 description=project_description,
-                copyright=copyright,
+                copyright=copyright_holder,
                 use_reuse=use_reuse,
                 use_docs=use_docs,
                 use_monorepo=use_monorepo,
                 package_name=package_name,
+                use_copyright=needs_copyright,
+                use_year=needs_year,
             )
         )
         print(f"\n✅ '{project_name}' → {result.absolute()}")

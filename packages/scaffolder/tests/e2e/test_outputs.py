@@ -87,6 +87,8 @@ def scaffold(
             use_docs=use_docs,
             use_monorepo=use_monorepo,
             package_name=("My Package" if use_monorepo else None),
+            use_copyright=True,
+            use_year=True,
         )
         return run(args)
 
@@ -138,6 +140,11 @@ class TestAllVariants:
         assert docs_yml.is_file() is (use_monorepo and use_docs)
 
         assert (path / "LICENSES").is_dir() is use_reuse
+
+        assert "COPYRIGHT=" in (path / "package.env").read_text()
+        licenses_sh = (path / "bin" / "lint" / "licenses.sh").read_text()
+        assert "LICENSE does not contain COPYRIGHT" in licenses_sh
+        assert "LICENSE does not contain the copyright year" in licenses_sh
 
     @pytest.mark.parametrize(("use_monorepo", "use_docs", "use_reuse"), _VARIANTS)
     def test_root_project_name(
