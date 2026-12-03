@@ -57,7 +57,7 @@ def init_and_commit(path: Path, author_name: str, author_email: str, /) -> None:
         author_name: Name for the commit author.
         author_email: Email for the commit author.
     """
-    _run([_git(), "init"], path)
+    _run([_git(), "init", "--initial-branch=main"], path)
     _run([_git(), "add", "."], path)
     _run(
         [

@@ -39,7 +39,7 @@ class TestInitAndCommit:
             init_and_commit(tmp_path, "Author", "a@b.com")
             assert mock_run.call_count == 3
             args_list = [c[0][0] for c in mock_run.call_args_list]
-            assert args_list[0][1:] == ["init"]
+            assert args_list[0][1:] == ["init", "--initial-branch=main"]
             assert args_list[1][1:] == ["add", "."]
             assert args_list[2][1:5] == [
                 "-c",
