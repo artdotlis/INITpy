@@ -172,7 +172,7 @@ ignore = [
   "D106",
   "D107",
 ]
-select = ["E", "F", "B", "C90", "S", "PT", "ARG", "PTH", "TRY", "RUF", "N", "D"]
+select = ["E", "F", "B", "C90", "S", "PT", "ARG", "PTH", "TRY", "RUF", "N", "D", "PLC0415", "PLR1711"]
 unfixable = []
 
 [tool.ruff.lint.mccabe]

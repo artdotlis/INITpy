@@ -34,6 +34,7 @@ provider = "local"
 [[vitepress.themeConfig.socialLinks]]
 icon = "github"
 link = "https://github.com/artdotlis/INITpy"
+ariaLabel = "INITpy on GitHub"
 
 [vitepress.themeConfig.docFooter]
 prev = false
