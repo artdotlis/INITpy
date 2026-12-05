@@ -16,7 +16,7 @@ from jinja2 import Template as JinjaTemplate
 pytest_plugins = ("tests.fixture.template",)
 
 TEMPLATE_PATHS = [
-    "root/root.toml.jinja",
+    "root/pyproject.toml.jinja",
     "root/package.json.jinja",
     "root/lefthook.yml.jinja",
     "root/pnpm-workspace.yaml.jinja",

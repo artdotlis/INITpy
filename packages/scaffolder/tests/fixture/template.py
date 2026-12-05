@@ -30,7 +30,7 @@ _ALTERNATE_DELIMITERS = {
 }
 
 TEMPLATE_TARGETS: dict[str, str] = {
-    "root/root.toml.jinja": "pyproject.toml",
+    "root/pyproject.toml.jinja": "pyproject.toml",
     "root/package.json.jinja": "package.json",
     "root/lefthook.yml.jinja": "lefthook.yml",
     "root/pnpm-workspace.yaml.jinja": "pnpm-workspace.yaml",
@@ -56,16 +56,18 @@ class Template:
     """A single whole-file template and the project file it produces."""
 
     name: str
-    """Template path relative to ``templates/`` (e.g. ``root/root.toml.jinja``)."""
+    """Template path relative to ``templates/`` (e.g. ``root/pyproject.toml.jinja``)."""
     target: str
     """Project-relative path the scaffolder writes this template to."""
 
     @property
     def path(self) -> Path:
+        """Absolute path to this template file."""
         return TEMPLATES_DIR / self.name
 
     @property
     def target_path(self) -> Path:
+        """Absolute path to the project file this template produces."""
         return _REPO_ROOT / self.target
 
     def load(self) -> JinjaTemplate:
@@ -84,9 +86,11 @@ class Template:
 
 
 @pytest.fixture
-def root_root_toml_jinja() -> Template:
-    """``root/root.toml.jinja`` -> ``pyproject.toml``."""
-    return Template("root/root.toml.jinja", TEMPLATE_TARGETS["root/root.toml.jinja"])
+def root_pyproject_toml_jinja() -> Template:
+    """``root/pyproject.toml.jinja`` -> ``pyproject.toml``."""
+    return Template(
+        "root/pyproject.toml.jinja", TEMPLATE_TARGETS["root/pyproject.toml.jinja"]
+    )
 
 
 @pytest.fixture
@@ -216,6 +220,12 @@ def docs_package_json_jinja() -> Template:
 
 
 @pytest.fixture
+def original_pyproject_toml() -> Path:
+    """``pyproject.toml``."""
+    return _REPO_ROOT / "pyproject.toml"
+
+
+@pytest.fixture
 def original_package_json() -> Path:
     """``package.json``."""
     return _REPO_ROOT / "package.json"
@@ -261,6 +271,12 @@ def original_package_env() -> Path:
 def original_readme_md() -> Path:
     """``README.md``."""
     return _REPO_ROOT / "README.md"
+
+
+@pytest.fixture
+def original_package_toml() -> Path:
+    """``packages/scaffolder/pyproject.toml``."""
+    return _REPO_ROOT / "packages/scaffolder/pyproject.toml"
 
 
 @pytest.fixture

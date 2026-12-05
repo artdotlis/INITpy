@@ -18,7 +18,7 @@ def correct_core_project(path: Path, root_ctx: dict[str, Any], /) -> None:
         root_ctx: Template variables for the root files.
     """
     (path / "pyproject.toml").write_text(
-        render_template("root/root.toml.jinja", root_ctx)
+        render_template("root/pyproject.toml.jinja", root_ctx)
     )
     if root_ctx["use_monorepo"]:
         (path / "pnpm-workspace.yaml").write_text(

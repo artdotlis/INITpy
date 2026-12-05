@@ -11,6 +11,7 @@ import pytest
 pytest_plugins = ("tests.fixture.template",)
 
 ORIGINAL_FIXTURES = [
+    "original_pyproject_toml",
     "original_package_json",
     "original_lefthook_yml",
     "original_pnpm_workspace_yaml",
@@ -19,6 +20,7 @@ ORIGINAL_FIXTURES = [
     "original_dockerignore",
     "original_package_env",
     "original_readme_md",
+    "original_package_toml",
     "original_devcontainer_json",
     "original_github_mac_win_test_yml",
     "original_github_lin_lint_yml",

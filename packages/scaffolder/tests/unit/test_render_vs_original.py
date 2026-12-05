@@ -4,12 +4,16 @@
 
 """Compare each template's render against its original project file.
 
-One test per whole-file template (except the hand-curated README). Each test
-renders the template with the current project's ``context`` and compares it
-byte-for-byte to the original file it reproduces. Any drift is a failure.
+One test per whole-file template (except the hand-curated README). Most tests
+render the template with the current project's ``context`` and compare it
+byte-for-byte to the original file it reproduces. The root ``pyproject.toml``
+is compared as parsed TOML because package-specific sections differ. Any drift
+is a failure.
 """
 
 import re
+import tomllib
+from pathlib import Path
 from typing import Any
 
 import pytest
@@ -43,7 +47,28 @@ def _recipe_headers(justfile: str) -> list[str]:
 
 
 class TestRenderMatchesOriginal:
-    """Each template render equals its original file."""
+    """Each template render matches its original file."""
+
+    def test_root_pyproject_toml(
+        self,
+        root_pyproject_toml_jinja: Any,
+        context: dict[str, object],
+        original_pyproject_toml: Path,
+    ) -> None:
+        """``root/pyproject.toml.jinja`` -> ``pyproject.toml``.
+
+        Package-specific sections differ because the scaffolded project has one
+        package while this repo has two. Everything else is compared as parsed
+        TOML.
+        """
+        rendered = tomllib.loads(root_pyproject_toml_jinja.render(context))
+        original = tomllib.loads(original_pyproject_toml.read_text())
+        for doc in (rendered, original):
+            doc["tool"]["uv"].pop("sources")
+            doc["dependency-groups"].pop("mono")
+            doc["tool"]["pyrefly"].pop("search-path")
+            doc["tool"]["vulture"].pop("paths")
+        assert rendered == original
 
     def test_root_package_json(
         self, root_package_json_jinja: Any, context: dict[str, object]

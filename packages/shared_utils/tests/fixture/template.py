@@ -21,19 +21,23 @@ _REPO_ROOT = Path(__file__).resolve().parents[4]
 
 @pytest.fixture
 def licenses_dir(tmp_path: Path) -> Path:
+    """Materialize the ``LICENSES/`` tree."""
     return load_template(_REPO_ROOT, tmp_path, "LICENSES")
 
 
 @pytest.fixture
 def license_file(tmp_path: Path) -> Path:
+    """Materialize the root ``LICENSE`` file."""
     return load_template(_REPO_ROOT, tmp_path, "LICENSE")
 
 
 @pytest.fixture
 def reuse_toml(tmp_path: Path) -> Path:
+    """Materialize the docs ``REUSE.toml`` config."""
     return load_template(_REPO_ROOT, tmp_path, "packages/docs/REUSE.toml")
 
 
 @pytest.fixture
 def package_json_license(tmp_path: Path) -> Path:
+    """Materialize the ``package.json.license`` companion."""
     return load_template(_REPO_ROOT, tmp_path, "package.json.license")
