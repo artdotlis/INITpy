@@ -118,6 +118,8 @@ USER_UID=$(id -u) USER_GID=$(id -g) SCAF_OUTPUT_DIR=/some/host/folder docker com
 docker compose exec -it scaffolder scaffolder
 ```
 
+The service runs hardened: read-only root filesystem (with a bounded `noexec` tmpfs at `/tmp`), dropped capabilities, `no-new-privileges`, and pid/memory/cpu limits. **Podman** works with the same file: swap `docker compose` for `podman compose` (or `podman-compose`) in the commands above. The `:z` relabel flag on the `/scaf` mount keeps the output folder writable for rootless podman on SELinux hosts.
+
 Projects land at `SCAF_OUTPUT_DIR/<project-name>` on the host (default `./PROJECTS/<project-name>`).
 
 ---

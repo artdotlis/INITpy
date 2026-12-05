@@ -19,7 +19,17 @@ services:
         environment:
             SCAF_OUTPUT_DIR: /scaf
         volumes:
-            - ${SCAF_OUTPUT_DIR:-./PROJECTS}:/scaf
+            - ${SCAF_OUTPUT_DIR:-./PROJECTS}:/scaf:z
+        tmpfs:
+            - '/tmp:rw,noexec,nosuid,nodev,size=1g,mode=1777'
+        read_only: true
+        cap_drop:
+            - ALL
+        security_opt:
+            - 'no-new-privileges:true'
+        pids_limit: 512
+        mem_limit: '2g'
+        cpus: 2.0
         stdin_open: true
         tty: true
 
