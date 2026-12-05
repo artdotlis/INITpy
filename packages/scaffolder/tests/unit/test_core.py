@@ -45,10 +45,10 @@ class TestCloneRef:
         with patch.dict("os.environ", {}, clear=True):
             assert clone_ref() == f"v{VERSION}"
 
-    def test_dev_env_clones_dev(self) -> None:
-        """Clone the dev branch when SCAF_DEV is set."""
-        with patch.dict("os.environ", {"SCAF_DEV": "1"}, clear=True):
-            assert clone_ref() == "dev"
+    def test_ref_env_clones_defined_branch(self) -> None:
+        """Clone the ref named by SCAF_REF when set."""
+        with patch.dict("os.environ", {"SCAF_REF": "release/1.2"}, clear=True):
+            assert clone_ref() == "release/1.2"
 
 
 class TestRun:

@@ -110,12 +110,17 @@ The `scaffolder` service provides a **production** container with the interactiv
 - **Host folder:** `SCAF_OUTPUT_DIR`, set at `docker compose up` time (default `./PROJECTS`).
 - **Mount:** `${SCAF_OUTPUT_DIR}:/scaf`; inside the container `SCAF_OUTPUT_DIR=/scaf`.
 - The CLI treats `SCAF_OUTPUT_DIR` as a fixed prefix: the output-directory prompt is skipped and the project name is appended to it.
+- **Source ref:** `SCAF_REF`, set at run time, selects which INITpy ref to clone (any branch or tag). When unset the CLI clones the release tag `v<version>`.
 
 ```bash
 cp package.env .env
 USER_UID=$(id -u) USER_GID=$(id -g) SCAF_OUTPUT_DIR=/some/host/folder docker compose up -d
 
+# clone the latest release (default)
 docker compose exec -it scaffolder scaffolder
+
+# clone a specific branch or tag
+docker compose exec -it scaffolder bash -c 'SCAF_REF=dev scaffolder'
 ```
 
 The service runs hardened: read-only root filesystem (with a bounded `noexec` tmpfs at `/tmp`), dropped capabilities, `no-new-privileges`, and pid/memory/cpu limits. **Podman** works with the same file: swap `docker compose` for `podman compose` (or `podman-compose`) in the commands above. The `:z` relabel flag on the `/scaf` mount keeps the output folder writable for rootless podman on SELinux hosts.

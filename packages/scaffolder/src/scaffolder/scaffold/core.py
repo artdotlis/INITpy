@@ -35,9 +35,13 @@ from shared_utils.repo.just import lock_project
 
 
 def clone_ref() -> str:
-    """Return the INITpy ref: ``dev`` when ``SCAF_DEV`` is set, else the release tag."""
-    if os.environ.get("SCAF_DEV"):
-        return "dev"
+    """Return the INITpy ref to clone.
+
+    Uses ``SCAF_REF`` when set (any branch or tag), else the release tag
+    ``v{VERSION}``.
+    """
+    if os.environ.get("SCAF_REF"):
+        return os.environ["SCAF_REF"]
     return f"v{VERSION}"
 
 
