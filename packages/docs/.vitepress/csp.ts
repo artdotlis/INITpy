@@ -22,7 +22,7 @@ export function injectCsp(html: string): string {
     )
 
     const policy =
-        `default-src 'none'; ` +
+        `default-src 'self'; ` +
         `script-src 'self' 'nonce-${nonce}'; ` +
         `style-src 'self' 'unsafe-inline'; ` +
         `img-src 'self' data:; ` +

@@ -46,6 +46,7 @@ TEMPLATE_TARGETS: dict[str, str] = {
     "lint/lint_env.sh.jinja": "bin/lint/lint_env.sh",
     "lint/licenses.sh.jinja": "bin/lint/licenses.sh",
     "docs/index.md.jinja": "packages/docs/src/index.md",
+    "docs/imprint.md.jinja": "packages/docs/src/imprint.md",
     "docs/vitepress_config.toml.jinja": "packages/docs/.vitepress/config.toml",
     "docs/package.json.jinja": "packages/docs/package.json",
 }
@@ -203,6 +204,12 @@ def docs_index_md_jinja() -> Template:
 
 
 @pytest.fixture
+def docs_imprint_md_jinja() -> Template:
+    """``docs/imprint.md.jinja`` -> ``packages/docs/src/imprint.md``."""
+    return Template("docs/imprint.md.jinja", TEMPLATE_TARGETS["docs/imprint.md.jinja"])
+
+
+@pytest.fixture
 def docs_vitepress_config_toml_jinja() -> Template:
     """``docs/vitepress_config.toml.jinja`` -> ``packages/docs/.vitepress`` config."""
     return Template(
@@ -313,6 +320,12 @@ def original_licenses_sh() -> Path:
 def original_docs_index_md() -> Path:
     """``packages/docs/src/index.md``."""
     return _REPO_ROOT / "packages/docs/src/index.md"
+
+
+@pytest.fixture
+def original_docs_imprint_md() -> Path:
+    """``packages/docs/src/imprint.md``."""
+    return _REPO_ROOT / "packages/docs/src/imprint.md"
 
 
 @pytest.fixture

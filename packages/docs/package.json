@@ -5,6 +5,8 @@
     },
     "description": "This package documents the whole project.",
     "devDependencies": {
+        "@fontsource/opendyslexic": "catalog:",
+        "@fontsource/rubik": "catalog:",
         "@phosphor-icons/vue": "catalog:",
         "@vue/content-mapper": "catalog:",
         "toml": "catalog:",

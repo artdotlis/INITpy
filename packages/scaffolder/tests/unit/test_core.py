@@ -70,6 +70,14 @@ class TestRun:
         mocks, _ = pipeline
         mocks["clone_git"].assert_called_once()
 
+    def test_rejects_project_name_that_escapes_output_dir(
+        self, tmp_path: Path, pipeline: tuple[dict[str, MagicMock], list[str]]
+    ) -> None:
+        """Refuse a project name that would escape the output directory."""
+        del pipeline
+        with pytest.raises(ValueError, match="escapes output directory"):
+            run(_args(tmp_path, project_name="../../escape"))
+
     def test_refuses_non_empty_output_path(
         self, tmp_path: Path, pipeline: tuple[dict[str, MagicMock], list[str]]
     ) -> None:

@@ -91,6 +91,7 @@ const sidebar: Record<string, Array<Record<string, unknown>>> = {
             items: [
                 { text: 'About', link: '/about', icon: Icon.info.muted },
                 { text: 'License', link: '/license', icon: Icon.quotes.signal },
+                { text: 'Imprint', link: '/imprint', icon: Icon.info.muted },
             ] as SideItem[],
         },
     ],

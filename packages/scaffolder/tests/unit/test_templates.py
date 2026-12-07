@@ -32,6 +32,7 @@ TEMPLATE_PATHS = [
     "lint/lint_env.sh.jinja",
     "lint/licenses.sh.jinja",
     "docs/index.md.jinja",
+    "docs/imprint.md.jinja",
     "docs/vitepress_config.toml.jinja",
     "docs/package.json.jinja",
 ]

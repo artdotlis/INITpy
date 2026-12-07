@@ -246,6 +246,35 @@ class TestRenderMatchesOriginal:
         assert rendered_prefix in original
         assert package_link in rendered
 
+    def test_docs_imprint_md(
+        self,
+        docs_imprint_md_jinja: Any,
+        context: dict[str, object],
+        original_docs_imprint_md: Path,
+    ) -> None:
+        """The imprint render's static parts are part of the original.
+
+        The project-specific line (name and maintainer) cannot match: the
+        original carries the real project while the template emits the
+        scaffolded name, and the original has an extra repository bullet. So
+        the static content is asserted to be present in both, and the dynamic
+        line is checked in the render separately.
+        """
+        rendered = docs_imprint_md_jinja.render(context)
+        original = original_docs_imprint_md.read_text()
+        for line in (
+            "# Imprint",
+            f"SPDX-FileCopyrightText: {context['year']} {context['copyright_holder']}",
+            f"- **License:** [{context['license']}](./license)",
+            "This site is the project documentation",
+        ):
+            assert line in rendered, f"missing from render: {line!r}"
+            assert line in original, f"missing from original: {line!r}"
+        assert (
+            f"**{context['project_name']}** is maintained by {context['author_name']}"
+            in rendered
+        )
+
     def test_docs_vitepress_config_toml(
         self,
         docs_vitepress_config_toml_jinja: Any,

@@ -49,6 +49,10 @@ text = "License"
 link = "/license/"
 
 [[vitepress.themeConfig.nav]]
+text = "Imprint"
+link = "/imprint/"
+
+[[vitepress.themeConfig.nav]]
 text = "API"
 link = "/ref/scaffolder"
 

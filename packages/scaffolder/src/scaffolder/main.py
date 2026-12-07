@@ -138,8 +138,11 @@ def run_cli() -> None:
     except Exception as exc:
         if not isinstance(exc, FileExistsError):
             partial = Path(output_dir) / project_name
-            if partial.exists():
-                shutil.rmtree(partial) if partial.is_dir() else partial.unlink()
+            inside = partial.parent.resolve() == Path(output_dir).resolve()
+            if inside and partial.is_dir():
+                shutil.rmtree(partial)
+            elif inside and partial.is_file():
+                partial.unlink()
         print(f"❌ {exc}", file=sys.stderr)
         raise
 

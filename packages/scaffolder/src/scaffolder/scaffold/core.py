@@ -101,7 +101,10 @@ def run(args: ScaffoldArgs) -> Path:
     package_name = sanitize_package_name(args.package_name or project_name)
     dep_name = sanitize_package_name_dep_group(package_name)
     year = datetime.now().year
-    output_path = Path(output_dir) / project_name
+    output_dir_path = Path(output_dir)
+    output_path = output_dir_path / project_name
+    if output_path.resolve().parent != output_dir_path.resolve():
+        raise ValueError(f"project name escapes output directory: {project_name!r}")
     if output_path.exists() and any(output_path.iterdir()):
         raise FileExistsError(f"target directory not empty: {output_path}")
     output_path.mkdir(parents=True, exist_ok=True)

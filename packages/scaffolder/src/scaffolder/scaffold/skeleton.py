@@ -64,8 +64,10 @@ def remove_projects_output_folder(path: Path, /) -> None:
         path: Root of the generated project.
     """
     output_path = path / "PROJECTS"
-    if output_path.exists():
-        shutil.rmtree(output_path) if output_path.is_dir() else output_path.unlink()
+    if output_path.is_dir():
+        shutil.rmtree(output_path)
+    elif output_path.is_file():
+        output_path.unlink()
 
 
 def remove_packages(path: Path, /) -> None:
@@ -75,8 +77,10 @@ def remove_packages(path: Path, /) -> None:
         path: Root of the generated project.
     """
     packages = path / "packages"
-    if packages.exists():
-        shutil.rmtree(packages) if packages.is_dir() else packages.unlink()
+    if packages.is_dir():
+        shutil.rmtree(packages)
+    elif packages.is_file():
+        packages.unlink()
 
 
 def remove_node_tooling(path: Path, /) -> None:

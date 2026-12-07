@@ -270,6 +270,20 @@ class TestRunCli:
         with pytest.raises(RuntimeError, match="test error"):
             _drive(_inputs(), exc=RuntimeError("test error"))
 
+    def test_failure_keeps_paths_outside_output_dir(self, tmp_path: Path) -> None:
+        """A failed run never deletes paths that escape the output directory."""
+        outside = tmp_path / "outside.txt"
+        outside.write_text("keep")
+        with pytest.raises(ValueError, match="escapes output directory"):
+            _drive(
+                _inputs(
+                    output=str(tmp_path / "out"),
+                    accepted={NAME: "../outside.txt"},
+                ),
+                exc=ValueError("project name escapes output directory: '../outside.txt'"),
+            )
+        assert outside.read_text() == "keep"
+
     def test_failure_removes_partial_output_dir(self, tmp_path: Path) -> None:
         """A failed run deletes the partially scaffolded output directory."""
         keep = tmp_path / "other"

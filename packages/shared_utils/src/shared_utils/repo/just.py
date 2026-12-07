@@ -26,13 +26,13 @@ def lock_project(path: Path, /) -> None:
     Args:
         path: Directory containing the justfile to run.
     """
-    if not _tools_available():
+    if _tools_available():
+        subprocess.run(  # noqa: S603
+            [shutil.which("just") or "just", "lock"],
+            cwd=path,
+            check=True,
+            capture_output=True,
+            env=dict(os.environ),
+        )
+    else:
         print("[scaffolder] uv/pnpm/just missing, skipping lock", file=sys.stderr)
-        return
-    subprocess.run(  # noqa: S603
-        [shutil.which("just") or "just", "lock"],
-        cwd=path,
-        check=True,
-        capture_output=True,
-        env=dict(os.environ),
-    )

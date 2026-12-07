@@ -38,4 +38,15 @@ describe('docs build', () => {
         expect(read('public/docs/about.html')).toContain(heading(read('README.md')))
         expect(read('public/docs/license.html')).toContain(heading(read('LICENSE')))
     })
+
+    it('serves every page from the site itself', () => {
+        const html = read('public/docs/imprint.html')
+        const tags = [...html.matchAll(/<(?:link|script|img)[^>]*>/g)].map((m) => m[0])
+        const remote = tags.flatMap((tag) =>
+            [...tag.matchAll(/(?:href|src)="(https?:\/\/[^"]+)"/g)].map((m) => m[1])
+        )
+        expect(remote).toEqual([])
+        expect(html).toContain("default-src 'self'")
+        expect(html).toContain("font-src 'self' data:")
+    })
 })

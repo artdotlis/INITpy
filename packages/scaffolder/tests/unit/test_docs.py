@@ -33,6 +33,18 @@ class TestAmendDocs:
         assert f"name: {context['project_name']}" in index
         assert f"link: /ref/{context['package_name']}" in index
 
+    def test_updates_imprint(self, tmp_path: Path, context: dict[str, object]) -> None:
+        """Render the imprint for the scaffolded project, not the template's."""
+        self._setup(tmp_path)
+        amend_docs(tmp_path, context)
+        imprint = (tmp_path / "packages" / "docs" / "src" / "imprint.md").read_text()
+        maintainer = (
+            f"**{context['project_name']}** is maintained by {context['author_name']}"
+        )
+        assert maintainer in imprint
+        assert f"- **License:** [{context['license']}](./license)" in imprint
+        assert "artdotlis/INITpy" not in imprint
+
     def test_sets_site_title(self, tmp_path: Path, context: dict[str, object]) -> None:
         """Set the VitePress site title to the project name."""
         self._setup(tmp_path)

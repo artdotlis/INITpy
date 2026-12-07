@@ -3,11 +3,12 @@
 // SPDX-License-Identifier: Unlicense
 
 import type { SiteData, Theme } from 'vitepress'
-import { createApp, h } from 'vue'
-import DefaultTheme from 'vitepress/theme'
+import { createApp, defineComponent, h } from 'vue'
+import DefaultTheme from 'vitepress/theme-without-fonts'
 import SidebarIcon from '@theme/SidebarIcon.vue'
 import { iconTone, toneVar } from '@theme/icons'
 import type { IconPreset } from '@theme/icons'
+import { A11yWidget } from '@theme/a11y'
 import '@theme/style.css'
 
 /** A single sidebar entry, plus the icon the theme overlays on it. */
@@ -113,6 +114,22 @@ function stamp(map: Map<string, SidebarRow>) {
 /** VitePress theme that extends the default theme with sidebar icons. */
 export default {
     extends: DefaultTheme,
+    // Wraps the default layout and injects the accessibility control into the
+    // navbar (right of the content, next to the theme toggle).
+    Layout: defineComponent({
+        name: 'INITpyLayout',
+        setup(_props, { slots }) {
+            return () =>
+                h(
+                    DefaultTheme.Layout,
+                    null,
+                    {
+                        default: () => slots.default?.call(null),
+                        'nav-bar-content-after': () => h(A11yWidget),
+                    },
+                )
+        },
+    }),
     enhanceApp({ siteData }) {
         if (import.meta.env.SSR) return
         const map = rowOf(siteData.value)
