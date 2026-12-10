@@ -667,6 +667,158 @@ body {
     }
 }
 
+/* Accessibility widget (see `theme/A11yWidget.vue`): trigger, panel, and the
+   mode rules the widget toggles on `<body>`. */
+.a11y-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+}
+.a11y-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    border: none;
+    border-radius: 4px;
+    background: transparent;
+    color: var(--vp-c-text-2);
+    cursor: pointer;
+    transition: color 0.25s;
+}
+/* Grey disc in the theme's current text tone, figure painted in the page
+   background so it reads as negative space. */
+.a11y-trigger svg {
+    box-sizing: border-box;
+    width: 1.25rem;
+    height: 1.25rem;
+    padding: 0.15rem;
+    border-radius: 50%;
+    background: currentColor;
+    fill: var(--vp-c-bg);
+}
+.a11y-trigger:hover {
+    color: var(--vp-c-text-1);
+}
+.a11y-trigger[aria-expanded='true'] {
+    color: var(--vp-c-brand-1);
+}
+
+.a11y-panel {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    right: 0;
+    z-index: 40;
+    display: none;
+    width: 20rem;
+    max-width: 90vw;
+    padding: 0.9rem 1rem 1rem;
+    border-radius: 8px;
+    background: var(--vp-c-bg-elv);
+    border: 1px solid var(--vp-c-divider);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+}
+.a11y-panel.open {
+    display: block;
+}
+.a11y-head {
+    margin: 0 0 0.5rem;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--vp-c-text-2);
+}
+.a11y-row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.15rem 0.55rem;
+    align-items: center;
+    margin-bottom: 0.7rem;
+}
+.a11y-row input {
+    width: 1rem;
+    height: 1rem;
+    margin: 0;
+}
+.a11y-row label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+.a11y-row small {
+    grid-column: 2;
+    min-width: 0;
+    white-space: normal;
+    font-size: 0.75rem;
+    line-height: 1.35;
+    color: var(--vp-c-text-2);
+}
+
+body.a11y-contrast {
+    --vp-c-bg: #fff;
+    --vp-c-bg-alt: #fff;
+    --vp-c-bg-soft: #fff;
+    --vp-c-bg-elv: #fff;
+    --vp-c-text-1: #000;
+    --vp-c-text-2: #1a1a1a;
+    --vp-c-text-3: #333;
+    --vp-c-border: #000;
+    --vp-c-divider: #000;
+    --vp-c-brand-1: #003a6e;
+    --vp-c-brand-2: #003a6e;
+    --vp-c-brand-3: #003a6e;
+    --dd-accent: #003a6e;
+    --dd-accent-hover: #002a4f;
+}
+.dark body.a11y-contrast {
+    --vp-c-bg: #000;
+    --vp-c-bg-alt: #0a0a0a;
+    --vp-c-bg-soft: #0a0a0a;
+    --vp-c-bg-elv: #0a0a0a;
+    --vp-c-text-1: #fff;
+    --vp-c-text-2: #f0f0f0;
+    --vp-c-text-3: #ddd;
+    --vp-c-border: #fff;
+    --vp-c-divider: #fff;
+    --vp-c-brand-1: #9fd2ff;
+    --vp-c-brand-2: #9fd2ff;
+    --vp-c-brand-3: #9fd2ff;
+    --dd-accent: #9fd2ff;
+    --dd-accent-hover: #c8e6ff;
+}
+body.a11y-contrast .vp-doc a {
+    text-decoration: underline;
+}
+
+body.a11y-motion *,
+body.a11y-motion *::before,
+body.a11y-motion *::after {
+    animation: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+body.a11y-dyslexia,
+body.a11y-dyslexia .vp-doc,
+body.a11y-dyslexia .VPNavBar,
+body.a11y-dyslexia .VPSidebar {
+    font-family: 'OpenDyslexic', 'Rubik', Roboto, Helvetica, Arial, sans-serif !important;
+    letter-spacing: 0.03em;
+    word-spacing: 0.12em;
+    line-height: 1.8;
+}
+
 /* Self-hosted glyph: VPSocialLink fetches api.iconify.design when mask is none. */
 .vpi-social-github {
     --icon: url('data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%3E%3Cpath%20d%3D%27M12%20.297c-6.63%200-12%205.373-12%2012%200%205.303%203.438%209.8%208.205%2011.385.6.113.82-.258.82-.577%200-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422%2018.07%203.633%2017.7%203.633%2017.7c-1.087-.744.084-.729.084-.729%201.205.084%201.838%201.236%201.838%201.236%201.07%201.835%202.809%201.305%203.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93%200-1.31.465-2.38%201.235-3.22-.135-.303-.54-1.523.105-3.176%200%200%201.005-.322%203.3%201.23.96-.267%201.98-.399%203-.405%201.02.006%202.04.138%203%20.405%202.28-1.552%203.285-1.23%203.285-1.23.645%201.653.24%202.873.12%203.176.765.84%201.23%201.91%201.23%203.22%200%204.61-2.805%205.625-5.475%205.92.42.36.81%201.096.81%202.22%200%201.606-.015%202.896-.015%203.286%200%20.315.21.69.825.57C20.565%2022.092%2024%2017.592%2024%2012.297c0-6.627-5.373-12-12-12%27%2F%3E%3C%2Fsvg%3E');

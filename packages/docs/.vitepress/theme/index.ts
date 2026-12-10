@@ -6,9 +6,9 @@ import type { SiteData, Theme } from 'vitepress'
 import { createApp, defineComponent, h } from 'vue'
 import DefaultTheme from 'vitepress/theme-without-fonts'
 import SidebarIcon from '@theme/SidebarIcon.vue'
+import A11yWidget from '@theme/A11yWidget.vue'
 import { iconTone, toneVar } from '@theme/icons'
 import type { IconPreset } from '@theme/icons'
-import { A11yWidget } from '@theme/a11y'
 import '@theme/style.css'
 
 /** A single sidebar entry, plus the icon the theme overlays on it. */
