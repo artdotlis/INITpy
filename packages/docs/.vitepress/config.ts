@@ -56,8 +56,13 @@ const vp = config.vitepress || {}
 const tc = vp.themeConfig || {}
 const nav = tc.nav as Array<{ text: string; link: string }>
 const socialLinks = tc.socialLinks as Array<{ icon: string; link: string }>
-const footer = Array.isArray(tc.footer) ? tc.footer[0] || {} : tc.footer || {}
+const footer: { copyright?: string } = Array.isArray(tc.footer)
+  ? tc.footer[0] || {}
+  : tc.footer || {}
 const refPackages = tc.refPackages || []
+
+/** Copyright year, resolved at build time. */
+const YEAR = String(new Date().getFullYear())
 
 /** A single sidebar entry carrying its resolved icon. */
 type SideItem = {
@@ -134,6 +139,6 @@ export default defineConfig({
     nav,
     docFooter: tc.docFooter,
     sidebar,
-    footer,
+    footer: { ...footer, copyright: (footer.copyright || '').replace(/\d{4}/, YEAR) },
   },
 })
