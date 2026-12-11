@@ -50,7 +50,7 @@ dev = [
 docs = [
   "griffe2md ==1.5.1",
 ]
-test = ["pytest ==9.2.0", "coverage ==7.17.0"]
+test = ["pytest ==9.2.0", "coverage ==7.17.0", "charset-normalizer ==3.5.3"]
 
 [tool.codespell]
 count = ''

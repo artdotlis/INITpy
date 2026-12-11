@@ -14,6 +14,7 @@ jobs:
         env:
             PY_DIR: uv
             CU_HOME: /home/custom
+            CONTAINER: container
         strategy:
             fail-fast: false
         runs-on: ubuntu-latest
@@ -35,7 +36,6 @@ jobs:
                   fetch-depth: 0
             - name: lint
               run: |
-                  export CONTAINER="container"
                   just prepare
                   just run-checks
             - name: tests

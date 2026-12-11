@@ -23,6 +23,7 @@ jobs:
         env:
             PY_DIR: uv
             CU_HOME: /home/custom
+            CONTAINER: container
         runs-on: ubuntu-latest
         steps:
             - name: Set up Node 24
@@ -48,7 +49,6 @@ jobs:
               uses: actions/configure-pages@v6
             - name: Create documentation html
               run: |
-                  export CONTAINER="container"
                   just prepare
                   just run-docs
             - name: Upload artifact
