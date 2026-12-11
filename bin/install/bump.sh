@@ -164,12 +164,12 @@ bump() {
 generate_changelog() {
     local ver prev rev
     ver="$(fmt_ver)"
-    if [[ -z "$(last_tag)" ]]; then
-        prev="$(changelog_version)"
-        if [[ -z "$prev" ]]; then
-            cz changelog --unreleased-version "v$ver"
-            return
-        fi
+    prev="$(changelog_version)"
+    if [[ -z "$prev" ]]; then
+        cz changelog --unreleased-version "v$ver"
+        return
+    fi
+    if ! git rev-parse -q --verify "refs/tags/v$prev" >/dev/null; then
         rev="$(git log -1 --format=%H -S"version = \"$prev\"" -- "$PYPROJECT")"
         if [[ -z "$rev" ]]; then
             echo "[calver] no commit releases $prev, cannot anchor the changelog" >&2
