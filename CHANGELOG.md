@@ -4,6 +4,24 @@ SPDX-FileCopyrightText: 2026 Artur Lissin
 SPDX-License-Identifier: CC0-1.0
 -->
 
+## v2026.12.0 (2026-12-11)
+
+### Feat
+
+- **docs**: add accessibility toolbar and imprint page
+- **scaffolder**: select the cloned ref via SCAF_REF
+- **scaffolder**: make copyright optional and stepwise per license
+
+### Fix
+
+- **release**: anchor the changelog on the version tag it needs
+- **scaffolder**: sync package.env template version pins
+
+### Refactor
+
+- **docs**: resolve footer copyright year at build time
+- **docs**: bundle theme css and render a11y widget as a vue component
+
 ## v2026.11.0 (2026-11-29)
 
 ### Feat

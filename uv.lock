@@ -316,7 +316,7 @@ wheels = [
 
 [[package]]
 name = "initpy"
-version = "2026.11.0"
+version = "2026.12.0"
 source = { virtual = "." }
 default-groups = ["mono"]
 
@@ -730,7 +730,7 @@ wheels = [
 
 [[package]]
 name = "scaffolder"
-version = "2026.11.0"
+version = "2026.12.0"
 source = { editable = "packages/scaffolder" }
 dependencies = [
     { name = "jinja2" },
@@ -747,7 +747,7 @@ requires-dist = [
 
 [[package]]
 name = "shared-utils"
-version = "2026.11.0"
+version = "2026.12.0"
 source = { editable = "packages/shared_utils" }
 
 [[package]]
