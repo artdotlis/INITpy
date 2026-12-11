@@ -5,16 +5,37 @@
 *
 
 !/packages
-
 !/bin
 !/configs
 
-!Makefile
+!justfile
 
 !README.md
 !LICENSE
 !LICENSES
 
 !package.env
+
 !pyproject.toml
 !uv.lock
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+
+# Anything pulled in by the whitelisted folders that must not reach the build
+# context. These are regenerated inside the container.
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/.vitepress/cache
+**/.vitepress/dist
+**/.coverage
+**/.coverage.*
+**/dist
+**/node_modules
+**/.pnpm
+**/.pnpm-store
+**/*.egg-info

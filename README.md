@@ -9,28 +9,27 @@ SPDX-License-Identifier: CC0-1.0
 ### A Bare-Bone Python Monorepo Template
 
 [![release: 0.11.0](https://img.shields.io/badge/rel-0.11.0-blue.svg?style=flat-square)](https://github.com/artdotlis/INITpy)
-[![The Unlicense](https://img.shields.io/badge/License-Unlicense-brightgreen.svg?style=flat-square)](https://choosealicense.com/licenses/unlicense/)
+[![License: Unlicense](https://img.shields.io/badge/License-Unlicense-green.svg?style=flat-square)](https://unlicense.org)
 [![Documentation Status](https://img.shields.io/badge/docs-GitHub-blue.svg?style=flat-square)](https://artdotlis.github.io/INITpy/)
 
-[![main](https://github.com/artdotlis/INITpy/actions/workflows/main.yml/badge.svg?branch=main)](https://github.com/artdotlis/INITpy/actions/workflows/main.yml)
+[![lin_lint](https://github.com/artdotlis/INITpy/actions/workflows/lin_lint.yml/badge.svg?branch=main)](https://github.com/artdotlis/INITpy/actions/workflows/lin_lint.yml)
 
+**INITpy** is a minimal, opinionated project layout designed for modern Python development. It leverages `uv` for environment management, `pytest` for testing, and `vitepress` for documentation.
 
-**INITpy** is a minimal, opinionated project layout designed for modern Python development. It leverages `uv` for lightning-fast environment management, `tox` for testing, and `zensical` for documentation.
+---
 
------
+## ⭐ Key Features
 
-## ✨ Key Features
+- **Single-Source Truth:** Python dependencies managed via `uv` in `pyproject.toml`.
+- **Native Monorepo Support:** Built-in logic for managing multiple packages (`scaffolder`, `shared_utils`).
+- **Conventional Commits:** Uses `commitizen` with `$EDITOR` for editing commit messages.
+- **Strict Consistency:** A Docker-based Dev Container ensures every contributor uses the exact same tool versions.
+- **Robust CI/CD:** Ready-to-go workflows for testing, linting (`ruff`), and static analysis (`pyrefly`).
+- **Documentation:** Built with `vitepress` and deployed via GitHub Pages.
 
-  * **Single-Source Truth:** Python dependencies managed via `uv` in `pyproject.toml`.
-  * **Native Monorepo Support:** Built-in logic for managing multiple packages (`pkg1`, `shared_utils`).
-  * **Conventional Commits:** Uses `commitizen` with `vim` for editing commit messages.
-  * **Strict Consistency:** A Docker-based Dev Container ensures every contributor uses the exact same tool versions.
-  * **Robust CI/CD:** Ready-to-go workflows for testing, linting (`ruff`), and static analysis (`pyrefly`).
-  * **Documentation:** Built with `zensical` (Python) and deployed via GitHub Pages.
+---
 
------
-
-## 🚀 Quick Start
+## ▶️ Quick Start
 
 If you are using **VS Code** and have the **Dev Containers** extension, simply open the folder and click **"Reopen in Container"**.
 
@@ -45,75 +44,119 @@ devcontainer up --workspace-folder .
 devcontainer exec --workspace-folder . bash
 
 # 3. Bootstrap the project (Inside the container)
-make dev
-make runAct
+just prepare
+just run-act
 ```
 
------
+---
 
 ## 🏗️ Project Structure
 
 ```text
 INITpy/
-├── bin/                # Tooling shell scripts
-├── configs/            # Tooling & Linting configurations
-├── packages/           # Your Python packages (Monorepo)
-│   ├── docs/  
-│   ├── pkg1/
-│   └── shared_utils/
-├── pyproject.toml      # The heart of the project
-└── Makefile            # Command automation (requires CONTAINER=container)
+├-- .devcontainer/      # Dev Container definition
+├-- .github/            # CI workflows
+├-- bin/                # Tooling shell scripts
+├-- configs/            # Tooling, Linting & Docker configurations
+│   └-- docker/         # dev.Dockerfile & prod.Dockerfile
+├-- packages/           # Your Python packages (Monorepo)
+│   ├-- docs/
+│   ├-- scaffolder/
+│   └-- shared_utils/
+├-- PROJECTS/           # Default scaffolder output (git-ignored)
+├-- LICENSES/           # REUSE license texts
+├-- docker-compose.yml  # Scaffolder service definition
+├-- lefthook.yml        # Git hook definitions
+├-- pyproject.toml      # The heart of the project
+└-- justfile            # Command runner (requires CONTAINER=container)
 ```
 
------
+---
 
 ## 🛠️ Development Workflow
 
-### Makefile Command Reference
+### Justfile Command Reference
 
 All commands must be run within the Dev Container or by passing `CONTAINER=container`.
 
-| Category | Command | Action |
-| :--- | :--- | :--- |
-| **Setup** | `make dev` | Installs lefthook, syncs all dependencies |
-| **Active** | `make runAct` | Enters the virtual environment shell. |
-| **Quality** | `make runChecks` | Runs `lefthook` pre-commit hooks (includes `ruff`, `pyrefly`) |
-| **Test** | `make runTests` | Runs the test suite via `tox`. |
-| **Docs** | `make serveDocs` | Previews documentation at `http://localhost:8000` (configurable via `.env` - `DOC_PORT`). |
-| **Release** | `make runBump` | Bumps version and updates CHANGELOG. |
-| **Git** | `make commit`, `make com` | Generates commit message with `commitizen` or opens `vim` for editing, then commits. |
+| Category    | Command                       | Action                                                                                                    |
+| :---------- | :---------------------------- | :-------------------------------------------------------------------------------------------------------- |
+| **Setup**   | `just setup`, `just prepare`  | Installs tooling; `prepare` syncs deps for `COMPONENT` (`py`, `docs`, `all`) and installs lefthook hooks. |
+| **Active**  | `just run-act`                | Enters the virtual environment shell.                                                                     |
+| **Build**   | `just run-build`              | Builds both wheel packages; run `just prepare COMPONENT=py` first for prod deps.                          |
+| **Quality** | `just run-checks`             | Runs `lefthook` pre-commit hooks (lint + static analysis)                                                 |
+| **Test**    | `just run-tests`              | Runs the pytest suite and enforces the coverage floor for all packages.                                   |
+| **Docs**    | `just run-docs`, `serve-docs` | Builds and serves the VitePress site, with API reference partials regenerated.                            |
+| **Deps**    | `just lock`, `update`         | Locks or updates the `uv` and `pnpm` lockfiles.                                                           |
+| **Release** | `just bump`                   | Bumps the version and updates the CHANGELOG.                                                              |
+| **Git**     | `just com`                    | Generates commit message with `commitizen` or opens `$EDITOR`, then commits.                              |
+| **Clean**   | `just clean`                  | Removes build artifacts and caches via `bin/install/clean.sh`.                                            |
 
 ### ✍️ Commit Messages
 
-The `make commit`/`make com` target:
-- If `.commit_msg` exists and is non-empty: opens it in `vim` for editing, then commits
+The `just com` recipe:
+
+- If `.commit_msg` exists and is non-empty: opens it in `$EDITOR`, then commits
 - Else: runs `cz commit --write-message-to-file` to generate a commit message, commits using that message
 
-> **Note**: The Makefile removes `.commit_msg` after committing (temp file cleanup).
+> **Note**: The recipe removes `.commit_msg` after committing (temp file cleanup).
 
------
+---
+
+## 🪄 Running the Scaffolder (Production)
+
+The `scaffolder` service provides a **production** container with the interactive `scaffolder` CLI, and mounts a host folder at `/scaf` (exposed to the CLI as `SCAF_OUTPUT_DIR`).
+
+- **Host folder:** `SCAF_OUTPUT_DIR`, set at `docker compose up` time (default `./PROJECTS`).
+- **Mount:** `${SCAF_OUTPUT_DIR}:/scaf`; inside the container `SCAF_OUTPUT_DIR=/scaf`.
+- The CLI treats `SCAF_OUTPUT_DIR` as a fixed prefix: the output-directory prompt is skipped and the project name is appended to it.
+- **Source ref:** `SCAF_REF`, set at run time, selects which INITpy ref to clone (any branch or tag). When unset the CLI clones the release tag `v<version>`.
+
+```bash
+cp package.env .env
+USER_UID=$(id -u) USER_GID=$(id -g) SCAF_OUTPUT_DIR=/some/host/folder docker compose up -d
+
+# clone the latest release (default)
+docker compose exec -it scaffolder scaffolder
+
+# clone a specific branch or tag
+docker compose exec -it scaffolder bash -c 'SCAF_REF=dev scaffolder'
+```
+
+The service runs hardened: read-only root filesystem (with a bounded `noexec` tmpfs at `/tmp`), dropped capabilities, `no-new-privileges`, and pid/memory/cpu limits. **Podman** works with the same file: swap `docker compose` for `podman compose` (or `podman-compose`) in the commands above. The `:z` relabel flag on the `/scaf` mount keeps the output folder writable for rootless podman on SELinux hosts.
+
+Projects land at `SCAF_OUTPUT_DIR/<project-name>` on the host (default `./PROJECTS/<project-name>`).
+
+---
 
 ## 📚 Documentation
 
-The API documentation is built with **Zensical**.
+The API documentation is generated with **griffe2md** and served with **VitePress**.
 
-  - **Build:** `make runDocs`
-  - **Serve:** `make serveDocs`
-  - **Port:** Configured via `DOC_PORT` in `.env` (default: `9191`)
+- **Build only:** `just run-docs` (also used in CI)
+- **Build + local preview:** `just serve-docs`
 
------
+---
 
-## 📜 License
+## ⚖️ License
 
 Released into the public domain via the [Unlicense](https://choosealicense.com/licenses/unlicense/). No strings attached.
 
------
+---
 
 ### Why the `CONTAINER=container` guard?
 
-To prevent accidental execution on your host, `Makefile` uses a mandatory `CONTAINER` constraint. This safety gate ensures the code runs exclusively in the intended containerized environment.
+To prevent accidental execution on your host, the `justfile` uses a mandatory `CONTAINER` constraint. This safety gate ensures the code runs exclusively in the intended containerized environment.
 
------
+### Environment Variables
+
+| Variable          | Values              | Effect                                                                                             |
+| :---------------- | :------------------ | :------------------------------------------------------------------------------------------------- |
+| `CONTAINER`       | `container`         | Mandatory guard; every recipe exits unless it is set.                                              |
+| `COMPONENT`       | `py`, `docs`, `all` | Scope of `just prepare`; defaults to `all`.                                                        |
+| `DISABLE_GIT_ADD` | `0`, `1`            | `1` skips git-dependent steps: `prepare` leaves hooks alone and `run-checks` does not stage fixes. |
+
+---
 
 > ✏️ **Note**:
 > This project uses AI tools for code generation, review, and documentation.

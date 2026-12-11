@@ -1,18 +1,27 @@
 {
-  "author": {
-    "email": "artdotlis@pm.me",
-    "name": "Artur Lissin"
-  },
-  "dependencies": {},
-  "description": "This package documents the whole project.",
-  "engines": {
-    "node": ">=22.0.0",
-    "pnpm": ">=11.0.0"
-  },
-  "name": "docs",
-  "private": true,
-  "scripts": {
-    "build": "pnpm list --depth 0 --parseable --lockfile-only | grep node_modules | xargs -I {} find {} -type f -name '*.min.js' |  xargs -I {} cp {} \"$EXTRA_JS\""
-  },
-  "version": "0.11.0"
+    "author": {
+        "email": "artdotlis@pm.me",
+        "name": "Artur Lissin"
+    },
+    "description": "This package documents the whole project.",
+    "devDependencies": {
+        "@fontsource/opendyslexic": "catalog:",
+        "@fontsource/rubik": "catalog:",
+        "@phosphor-icons/vue": "catalog:",
+        "@vue/content-mapper": "catalog:",
+        "toml": "catalog:",
+        "vite": "catalog:",
+        "vitepress": "catalog:",
+        "vitest": "catalog:",
+        "vue": "catalog:"
+    },
+    "name": "docs",
+    "private": true,
+    "scripts": {
+        "build": "vitepress build",
+        "preview": "vitepress preview",
+        "test": "vitest run",
+        "typecheck": "tsc --runExternalCode --noEmit"
+    },
+    "type": "module"
 }

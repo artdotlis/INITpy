@@ -1,0 +1,57 @@
+# SPDX-FileCopyrightText: {{ year }} {{ copyright_holder }}
+#
+# SPDX-License-Identifier: CC0-1.0
+
+
+[site]
+title = {{ project_name | quoted }}
+description = {{ (project_name ~ " documentation") | quoted }}
+
+[vitepress]
+base = "/{{ project_slug }}/"
+cleanUrls = true
+srcDir = "src"
+theme = "./theme"
+
+[vitepress.markdown.theme]
+light = "vitesse-light"
+dark = "vitesse-dark"
+
+[vitepress.themeConfig]
+socialLinks = []
+license = "{{ license }}"
+[[vitepress.themeConfig.refPackages]]
+name = "{{ package_name }}"
+
+[vitepress.themeConfig.logo]
+value = "🛠️"
+
+[vitepress.themeConfig.search]
+provider = "local"
+
+[vitepress.themeConfig.docFooter]
+prev = false
+next = false
+
+[[vitepress.themeConfig.nav]]
+text = "Home"
+link = "/"
+
+[[vitepress.themeConfig.nav]]
+text = "About"
+link = "/about/"
+
+[[vitepress.themeConfig.nav]]
+text = "License"
+link = "/license/"
+
+[[vitepress.themeConfig.nav]]
+text = "Imprint"
+link = "/imprint/"
+
+[[vitepress.themeConfig.nav]]
+text = "API"
+link = "/ref/{{ package_name }}"
+
+[[vitepress.themeConfig.footer]]
+copyright = {{ ("Copyright © " ~ year ~ " " ~ copyright_holder) | quoted }}

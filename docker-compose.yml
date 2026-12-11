@@ -3,23 +3,35 @@
 # SPDX-License-Identifier: CC0-1.0
 
 services:
-  deploy:
-    build:
-      context: .
-      dockerfile: ./Dockerfile
-      secrets:
-        - env_file
-      args:
-        USERNAME: devu
-        USER_UID: 1000
-        USER_GID: 1000
-        WORK_DIR: "/workspace"
-        NODE_VERSION: ${NODE_VERSION}
-        BIN_DEPLOY_PREP: ${BIN_DEPLOY_PREP}
-        BIN_DEPLOY_REQ: ${BIN_DEPLOY_REQ}
-        BIN_DEPLOY_USER: ${BIN_DEPLOY_USER}
-        BIN_DEPLOY_HEALTH: ${BIN_DEPLOY_HEALTH}
-        BIN_DEPLOY_ENTRY_PROD: ${BIN_DEPLOY_ENTRY_PROD}
+    scaffolder:
+        build:
+            context: .
+            dockerfile: configs/docker/prod.Dockerfile
+            secrets:
+                - env_file
+            args:
+                USERNAME: runner
+                USER_UID: ${USER_UID:-1000}
+                USER_GID: ${USER_GID:-1000}
+                BIN_DEPLOY_PREP: ${BIN_DEPLOY_PREP}
+                BIN_DEPLOY_REQ: ${BIN_DEPLOY_REQ}
+                BIN_DEPLOY_USER: ${BIN_DEPLOY_USER}
+        environment:
+            SCAF_OUTPUT_DIR: /scaf
+        volumes:
+            - ${SCAF_OUTPUT_DIR:-./PROJECTS}:/scaf:z
+        tmpfs:
+            - '/tmp:rw,noexec,nosuid,nodev,size=1g,mode=1777'
+        read_only: true
+        cap_drop:
+            - ALL
+        security_opt:
+            - 'no-new-privileges:true'
+        pids_limit: 512
+        mem_limit: '2g'
+        cpus: 2.0
+        stdin_open: true
+        tty: true
 
 secrets:
     env_file:

@@ -8,11 +8,11 @@ set -euo pipefail
 ROOT="$(dirname "$(realpath "$0")")/../.."
 
 ROOT_ENV="$ROOT/package.env"
+DOCKER_DIR="$ROOT/configs/docker"
 
-ENV_FILES=( "$ROOT_ENV" "$PKG1_ENV" "$DOCS_ENV")
+ENV_FILES=( "$ROOT_ENV" "$ROOT/$SCA_ENV" "$ROOT/$DOC_ENV")
 
 ALL_ENV=(
-    "MAKEFILE_LIST"
     "HOME"
     "PATH"
 )
@@ -21,6 +21,13 @@ IGNORE_ENV=(
     "^UV_.*$"
     "^CMD$"
     "^UV$"
+)
+
+SCAN_EXCLUDE=(
+    --exclude-dir=__pycache__
+    --exclude-dir=.pnpm
+    --exclude-dir=.venv
+    --exclude-dir=node_modules
 )
 
 should_ignore() {
@@ -34,7 +41,7 @@ should_ignore() {
 }
 
 check_env_uniqueness() {
-    cmd="$(awk 'match($0, /^.*=/) {print substr($0, RSTART, RLENGTH-1)}' "$1")"
+    cmd="$(awk 'match($0, /^[A-Za-z_][A-Za-z0-9_]*=/) {print substr($0, RSTART, RLENGTH-1)}' "$1")"
     while IFS= read -r name; do
             [[ -z "$name" ]] && continue
             for known in "${ALL_ENV[@]}"; do
@@ -50,7 +57,7 @@ check_env_uniqueness() {
 
 check_name_occurrence() {
     norm_reg="\${\?$1}\?"
-    make_reg="\$($1)"
+    printf -v make_reg '\\$(%s)\\|{{%s}}\\|\\$%s' "$1" "$1" "$1"
     docker_reg="\${\?$1}\?\|environment:[[:space:]]*$1"
     if [[ "$2" = 1 ]]; then
         norm_reg="$1[[:space:]]*=[A-Za-z0-9]*"
@@ -60,12 +67,16 @@ check_name_occurrence() {
     if [[ "$(grep -Rnw "$ROOT/bin" -e "$norm_reg" | wc -l)" -gt 0 ]]; then
         return 0
     fi
-    if [[ "$(grep -cwe "$make_reg" "$ROOT/Makefile")" -gt 0 ]]; then
+    if [[ "$(grep -cwe "$make_reg" "$ROOT/justfile")" -gt 0 ]]; then
         return 0
     fi
-    if [[ "$(grep -cwe "$docker_reg" "$ROOT/Dockerfile")" -gt 0 ]]; then
-        return 0
-    fi
+    local dockerfile
+    for dockerfile in "$DOCKER_DIR"/*.Dockerfile; do
+        [[ -f "$dockerfile" ]] || continue
+        if [[ "$(grep -cwe "$docker_reg" "$dockerfile")" -gt 0 ]]; then
+            return 0
+        fi
+    done
     if [[ "$(grep -cwe "$docker_reg" "$ROOT/docker-compose.yml")" -gt 0 ]]; then
         return 0
     fi
@@ -78,13 +89,13 @@ check_name_occurrence() {
     if [[ "$(grep -Rnw "$ROOT/configs" -e "$norm_reg" | wc -l)" -gt 0 ]]; then
         return 0
     fi
-    if [[ "$(grep --exclude-dir=__pycache__ -Rnw "$PKG" -e "$norm_reg" | wc -l)" -gt 0 ]]; then
+    if [[ "$(grep "${SCAN_EXCLUDE[@]}" -Rnw "$PKG" -e "$norm_reg" | wc -l)" -gt 0 ]]; then
         return 0
     fi
     if [[ "$2" = 1 ]]; then
         return 1
     fi
-    if [[ "$(grep --exclude-dir=__pycache__ -Rnw "$PKG" -e "$1" | wc -l)" -gt 0 ]]; then
+    if [[ "$(grep "${SCAN_EXCLUDE[@]}" -Rnw "$PKG" -e "$1" | wc -l)" -gt 0 ]]; then
         return 0
     fi
     return 1
@@ -104,8 +115,7 @@ check_name_rev_occurrence() {
                 fi
             done
             if [[ "$found" = 0 ]]; then
-                check_name_occurrence "$name" 1
-                if [[ "$?" = 1 ]]; then
+                if ! check_name_occurrence "$name" 1; then
                     echo "[FAIL] could not find $name -> $1"
                     return 1
                 fi
@@ -145,39 +155,40 @@ cmd='{
         $0 = substr($0, RSTART+RLENGTH)
     }
 }'
-if ! check_name_rev_occurrence "$ROOT/Makefile" "$cmd"; then
-    exit 1
-fi
-if ! check_name_rev_occurrence "$ROOT/Dockerfile" "$cmd"; then
+cmd_just='{
+    while (match($0, /\{\{[A-Z_]+[A-Z0-9_]*\}\}/)) {
+        print substr($0, RSTART+2, RLENGTH-4);
+        $0 = substr($0, RSTART+RLENGTH)
+    }
+    while (match($0, /\$[({][A-Z_]+[A-Z0-9_]*[)}]/)) {
+        print substr($0, RSTART+2, RLENGTH-3);
+        $0 = substr($0, RSTART+RLENGTH)
+    }
+}'
+if ! check_name_rev_occurrence "$ROOT/justfile" "$cmd_just"; then
     exit 1
 fi
 if ! check_name_rev_occurrence "$ROOT/docker-compose.yml" "$cmd"; then
     exit 1
 fi
 
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$ROOT/.devcontainer" -type f)"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$ROOT/.devcontainer" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*')"
 
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$ROOT/configs" -type f)"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$ROOT/configs" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*')"
 
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$PKG" -type f -regex '.*/packages/[^/]*/[^/]*')"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$PKG" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*' -regex '.*/packages/[^/]*/[^/]*')"
 
 cmd='{
     while (match($0, /\$[A-Z_]+[A-Z0-9_]*/)) {
@@ -185,18 +196,14 @@ cmd='{
         $0 = substr($0, RSTART+RLENGTH)
     }
 }'
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$ROOT/bin" -type f)"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$ROOT/bin" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*')"
 
-while SEP=' ' read -ra files; do
-    for file in "${files[@]}"; do
-        if ! check_name_rev_occurrence "$file" "$cmd"; then
-            exit 1
-        fi
-    done
-done <<<"$(find "$PKG" -type f -regex '.*/packages/[^/]*/bin/.*')"
+while IFS= read -r file; do
+    if ! check_name_rev_occurrence "$file" "$cmd"; then
+        exit 1
+    fi
+done <<<"$(find "$PKG" -type f -not -path '*__pycache__*' -not -path '*/.venv/*' -not -path '*/node_modules/*' -not -path '*/.pnpm/*' -regex '.*/packages/[^/]*/bin/.*')"

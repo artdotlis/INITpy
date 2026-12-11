@@ -1,0 +1,27 @@
+{
+    "author": {
+        "email": {{ author_email | quoted }},
+        "name": {{ author_name | quoted }}
+    },
+    "description": "This package documents the whole project.",
+    "devDependencies": {
+        "@fontsource/opendyslexic": "catalog:",
+        "@fontsource/rubik": "catalog:",
+        "@phosphor-icons/vue": "catalog:",
+        "@vue/content-mapper": "catalog:",
+        "toml": "catalog:",
+        "vite": "catalog:",
+        "vitepress": "catalog:",
+        "vitest": "catalog:",
+        "vue": "catalog:"
+    },
+    "name": "docs",
+    "private": true,
+    "scripts": {
+        "build": "vitepress build",
+        "preview": "vitepress preview",
+        "test": "vitest run",
+        "typecheck": "tsc --runExternalCode --noEmit"
+    },
+    "type": "module"
+}

@@ -1,0 +1,45 @@
+# SPDX-FileCopyrightText: {{ year }} {{ copyright_holder }}
+#
+# SPDX-License-Identifier: CC0-1.0
+
+*
+
+{% if use_monorepo %}!/packages
+{% else %}!/src
+!/tests
+{% endif %}!/bin
+!/configs
+
+!justfile
+
+!README.md
+!LICENSE
+{% if use_reuse %}!LICENSES
+{% endif %}
+
+!package.env
+
+!pyproject.toml
+!uv.lock
+{% if use_monorepo %}!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+{% endif %}
+
+# Anything pulled in by the whitelisted folders that must not reach the build
+# context. These are regenerated inside the container.
+**/.venv
+**/__pycache__
+**/*.py[cod]
+**/.mypy_cache
+**/.ruff_cache
+**/.pytest_cache
+**/.vitepress/cache
+**/.vitepress/dist
+**/.coverage
+**/.coverage.*
+**/dist
+{% if use_monorepo %}**/node_modules
+**/.pnpm
+**/.pnpm-store
+{% endif %}**/*.egg-info

@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Artur Lissin
+#
+# SPDX-License-Identifier: CC0-1.0
+
+[project]
+classifiers = ["Private :: Do Not Upload"]
+name = "scaffolder"
+version = "0.11.0"
+description = "Automation suite for INITpy-based projects."
+readme = "README.md"
+authors = [
+    { name = "artdotlis", email = "artdotlis@pm.me" }
+]
+requires-python = ">=3.14,<4"
+dependencies = [
+  "jinja2 ==3.1.6",
+  "shared_utils",
+  "reuse ==6.3.0"
+]
+
+[project.scripts]
+scaffolder = "scaffolder.main:run_cli"
+
+[build-system]
+requires = ["uv_build>=0.11.26,<0.14.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+shared_utils = {  workspace = true }
+
+[tool.uv]
+package = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["__pycache__", ".pytest_cache"]
+
+[tool.coverage.run]
+source = ["scaffolder"]
+omit = ["tests/*"]
+data_file = ".coverage.scaffolder"
+
+[tool.coverage.report]
+exclude_also = ['if __name__ == .__main__.:']
+show_missing = true
+skip_empty = true
+fail_under = 90
