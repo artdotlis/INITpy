@@ -56,7 +56,7 @@ def _fake_clone(path: Path, template_url: str, ref: str, /) -> None:
 
 def _fake_license_file(path: Path, license_name: str, /) -> None:
     """Write a dummy license instead of downloading it (no network)."""
-    Path(path).write_text(f"{license_name} license text\n")
+    Path(path).write_text(f"{license_name} license text\n", encoding="utf-8")
 
 
 def _fake_lock(path: Path, /) -> None:
@@ -118,9 +118,9 @@ class TestAllVariants:
 
         assert path.is_dir()
         assert (path / ".git").is_dir()
-        assert _PROJECT in (path / "README.md").read_text()
+        assert _PROJECT in (path / "README.md").read_text(encoding="utf-8")
         assert (path / "LICENSE").is_file()
-        assert (path / "LICENSE").read_text() != ""
+        assert (path / "LICENSE").read_text(encoding="utf-8") != ""
         assert (path / "pyproject.toml").is_file()
         assert not (path / "PROJECTS").exists()
         assert (path / "docker-compose.yml").is_file()
@@ -141,10 +141,22 @@ class TestAllVariants:
 
         assert (path / "LICENSES").is_dir() is use_reuse
 
-        assert "COPYRIGHT=" in (path / "package.env").read_text()
-        licenses_sh = (path / "bin" / "lint" / "licenses.sh").read_text()
+        assert "COPYRIGHT=" in (path / "package.env").read_text(encoding="utf-8")
+        licenses_sh = (path / "bin" / "lint" / "licenses.sh").read_text(encoding="utf-8")
         assert "LICENSE does not contain COPYRIGHT" in licenses_sh
         assert "LICENSE does not contain the copyright year" in licenses_sh
+
+        # REUSE-IgnoreStart
+        for script in ("bin/lint/licenses.sh", "bin/install/wrap.sh"):
+            text = (path / script).read_text(encoding="utf-8")
+            head = "\n".join(text.splitlines()[:6])
+            if use_reuse:
+                assert "SPDX-FileCopyrightText:" in head
+                assert "Ann" in head
+                assert "SPDX-License-Identifier: MIT" in head
+            else:
+                assert "SPDX-FileCopyrightText:" not in text
+        # REUSE-IgnoreEnd
 
     @pytest.mark.parametrize(("use_monorepo", "use_docs", "use_reuse"), _VARIANTS)
     def test_root_project_name(
@@ -156,7 +168,7 @@ class TestAllVariants:
     ) -> None:
         """Name the root project after the package, or the project in a monorepo."""
         path = scaffold(use_monorepo=use_monorepo, use_docs=use_docs, use_reuse=use_reuse)
-        text = (path / "pyproject.toml").read_text()
+        text = (path / "pyproject.toml").read_text(encoding="utf-8")
         pyproject = tomllib.loads(text)
         assert pyproject["project"]["name"] == ("my-project" if use_monorepo else _PKG)
         assert pyproject["project"]["description"] == "A demo"
@@ -176,7 +188,9 @@ class TestAllVariants:
         path = scaffold(use_monorepo=use_monorepo, use_docs=use_docs, use_reuse=use_reuse)
         pkg = _PKG_MONO if use_monorepo else _PKG
         pkg_dir = path / "packages" / pkg if use_monorepo else path
-        pyproject = tomllib.loads((pkg_dir / "pyproject.toml").read_text())
+        pyproject = tomllib.loads(
+            (pkg_dir / "pyproject.toml").read_text(encoding="utf-8")
+        )
         assert pyproject["project"]["name"] == pkg
         assert pyproject["project"]["version"] == "0.1.0"
         assert pyproject["project"]["description"] == "A demo"

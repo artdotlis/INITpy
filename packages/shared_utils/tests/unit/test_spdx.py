@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 import pytest
 from reuse.comment import PythonCommentStyle
+from reuse.comment import UncommentableCommentStyle
 
 from shared_utils.licenses.spdx import (
     _find_spdx_block,
@@ -26,6 +27,13 @@ class TestFindSpdxBlock:
         result = _find_spdx_block("# hello world", PythonCommentStyle)
         assert result is None
 
+    def test_returns_none_for_uncommentable_style(self) -> None:
+        """Do not treat the whole file as a block for uncommentable styles."""
+        # REUSE-IgnoreStart
+        text = "# SPDX-License-Identifier: MIT\n"
+        # REUSE-IgnoreEnd
+        assert _find_spdx_block(text, UncommentableCommentStyle) is None
+
     def test_returns_block_when_spdx_exists(self) -> None:
         """Return the offset and content of an SPDX comment block."""
         # REUSE-IgnoreStart
@@ -33,9 +41,9 @@ class TestFindSpdxBlock:
         # REUSE-IgnoreEnd
         result = _find_spdx_block(text, PythonCommentStyle)
         assert result is not None
-        _start, block = result
+        _start, end = result
         assert _start == 0
-        assert "SPDX" in block
+        assert "SPDX" in text[_start:end]
 
     def test_skips_lines_without_spdx(self) -> None:
         """Find the block even when preceding lines lack SPDX markers."""
@@ -44,8 +52,8 @@ class TestFindSpdxBlock:
         # REUSE-IgnoreEnd
         result = _find_spdx_block(text, PythonCommentStyle)
         assert result is not None
-        _start, block = result
-        assert "SPDX" in block
+        _start, end = result
+        assert "SPDX" in text[_start:end]
 
     def test_skips_leading_non_comment_line(self) -> None:
         """Skip a leading code line and find the SPDX block below it."""
@@ -68,6 +76,36 @@ class TestStripSpdxHeaders:
         text = f.read_text()
         assert "SPDX" not in text
         assert "print('hi')" in text
+
+    def test_removes_crlf_spdx_block(self, tmp_path: Path) -> None:
+        """Strip the whole header from a file with CRLF line endings."""
+        f = tmp_path / "file.toml"
+        # REUSE-IgnoreStart
+        f.write_bytes(
+            b"# SPDX-FileCopyrightText: 2026 A\r\n"
+            b"#\r\n"
+            b"# SPDX-License-Identifier: CC0-1.0\r\n"
+            b"\r\n"
+            b"[project]\r\n"
+        )
+        # REUSE-IgnoreEnd
+        strip_spdx_headers(tmp_path)
+        assert f.read_bytes() == b"[project]\r\n"
+
+    def test_removes_cr_spdx_block(self, tmp_path: Path) -> None:
+        """Strip the whole header from a file with bare CR line endings."""
+        f = tmp_path / "file.toml"
+        # REUSE-IgnoreStart
+        f.write_bytes(
+            b"# SPDX-FileCopyrightText: 2026 A\r"
+            b"#\r"
+            b"# SPDX-License-Identifier: CC0-1.0\r"
+            b"\r"
+            b"[project]\r"
+        )
+        # REUSE-IgnoreEnd
+        strip_spdx_headers(tmp_path)
+        assert f.read_bytes() == b"[project]\r"
 
     def test_removes_license_file(self, tmp_path: Path) -> None:
         """Delete the companion .license file."""

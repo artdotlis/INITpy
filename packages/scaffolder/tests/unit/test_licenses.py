@@ -102,6 +102,34 @@ class TestConfigureLicenses:
             configure_licenses(tmp_path, "MIT", copyright_holder="Holder", year=2026)
         mock_write.assert_called_once_with(tmp_path / "LICENSE", "MIT")
 
+    def test_populates_licenses_dir_with_reuse(self, tmp_path: Path) -> None:
+        """Copy the project text and fetch the CC0 text for data files."""
+        (tmp_path / "LICENSES").mkdir()
+        with (
+            patch(
+                "scaffolder.scaffold.licenses.write_license",
+                side_effect=_fake_write_mit,
+            ),
+            patch("scaffolder.scaffold.licenses.put_license_in_file") as mock_put,
+        ):
+            configure_licenses(
+                tmp_path, "MIT", copyright_holder="Holder", year=2026, use_reuse=True
+            )
+        assert (tmp_path / "LICENSES" / "MIT.txt").read_text(encoding="utf-8") == (
+            "Copyright (c) 2026 Holder\n"
+        )
+        mock_put.assert_called_once_with("CC0-1.0", tmp_path / "LICENSES" / "CC0-1.0.txt")
+
+    def test_skips_licenses_dir_without_reuse(self, tmp_path: Path) -> None:
+        """Leave LICENSES/ empty when the reuse tooling is removed."""
+        (tmp_path / "LICENSES").mkdir()
+        with patch(
+            "scaffolder.scaffold.licenses.write_license",
+            side_effect=_fake_write_mit,
+        ):
+            configure_licenses(tmp_path, "MIT", copyright_holder="Holder", year=2026)
+        assert list((tmp_path / "LICENSES").iterdir()) == []
+
     def test_rejects_unknown_license(self, tmp_path: Path) -> None:
         """Fail before writing anything when the license is unknown."""
         with (

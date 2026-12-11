@@ -109,7 +109,7 @@ const sidebar: Record<string, Array<Record<string, unknown>>> = {
  * @returns The URL fragment identifying the heading.
  */
 const anchorSlugify = (s: string) =>
-  s.trim().replace(/ /g, '-').replace(/[^\w.\-]+/g, '')
+  s.trim().replace(/ /g, '-').replace(/[^\w.-]+/g, '')
 
 /** VitePress site configuration, assembled from `config.toml` and theme defaults. */
 export default defineConfig({

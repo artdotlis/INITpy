@@ -1,7 +1,7 @@
 {
     "author": {
-        "email": "{{ author_email }}",
-        "name": "{{ author_name }}"
+        "email": {{ author_email | quoted }},
+        "name": {{ author_name | quoted }}
     },
     "devDependencies": {
         "@types/node": "catalog:",

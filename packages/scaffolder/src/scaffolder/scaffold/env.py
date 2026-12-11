@@ -17,7 +17,9 @@ def update_envs(path: Path, context: dict[str, Any], /) -> None:
         path: Root of the generated project.
         context: Template variables.
     """
-    (path / "package.env").write_text(render_template("root/package.env.jinja", context))
+    (path / "package.env").write_text(
+        render_template("root/package.env.jinja", context), encoding="utf-8"
+    )
     (path / "bin" / "lint" / "lint_env.sh").write_text(
-        render_template("lint/lint_env.sh.jinja", context)
+        render_template("lint/lint_env.sh.jinja", context), encoding="utf-8"
     )

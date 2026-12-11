@@ -20,7 +20,7 @@ def update_tests(path: Path, context: dict[str, Any], /) -> None:
         context: Template variables.
     """
     (path / "lefthook.yml").write_text(
-        render_template("root/lefthook.yml.jinja", context)
+        render_template("root/lefthook.yml.jinja", context), encoding="utf-8"
     )
     for template in _CI_WORKFLOWS:
         name = template.rsplit("/", 1)[-1].removesuffix(".jinja")
@@ -30,5 +30,6 @@ def update_tests(path: Path, context: dict[str, Any], /) -> None:
                 context,
                 variable_start_string="[[",
                 variable_end_string="]]",
-            )
+            ),
+            encoding="utf-8",
         )

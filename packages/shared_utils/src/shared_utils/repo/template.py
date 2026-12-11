@@ -27,7 +27,7 @@ def load_template(root: Path, target: Path, rel: str, /) -> Path:
         shutil.copytree(src, dst)
     elif src.is_file():
         dst.parent.mkdir(parents=True, exist_ok=True)
-        dst.write_text(src.read_text())
+        dst.write_bytes(src.read_bytes())
     else:
         raise FileNotFoundError(f"template file missing: {src}")
     return dst

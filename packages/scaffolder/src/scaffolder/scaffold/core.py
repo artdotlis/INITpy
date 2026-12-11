@@ -5,6 +5,7 @@
 """Core scaffold orchestration and CLI."""
 
 import os
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -32,6 +33,10 @@ from shared_utils.repo.git import clone_git
 from shared_utils.repo.git import init_and_commit
 from shared_utils.repo.git import reset_git
 from shared_utils.repo.just import lock_project
+
+
+_SHELL_UNSAFE = re.compile(r"""["'`$\\\r\n]""")
+"""Characters that break a double-quoted shell assignment in ``package.env``."""
 
 
 def clone_ref() -> str:
@@ -98,6 +103,11 @@ def run(args: ScaffoldArgs) -> Path:
     use_docs = args.use_docs and use_monorepo
     use_copyright = args.use_copyright
     use_year = args.use_year
+    if _SHELL_UNSAFE.search(copyright):
+        raise ValueError(
+            "copyright holder must not contain quotes, dollar signs, "
+            "backticks, backslashes, or newlines"
+        )
     package_name = sanitize_package_name(args.package_name or project_name)
     dep_name = sanitize_package_name_dep_group(package_name)
     year = datetime.now().year
@@ -172,10 +182,19 @@ def run(args: ScaffoldArgs) -> Path:
     correct_core_project(output_path, root_ctx)
 
     print("[scaffolder] stripping SPDX headers ...")
-    strip_spdx_headers(output_path)
+    strip_spdx_headers(
+        output_path,
+        keep=("bin/lint/licenses.sh", "bin/install/wrap.sh") if use_reuse else (),
+    )
 
     print("[scaffolder] configuring licenses ...")
-    configure_licenses(output_path, license_name, copyright_holder=copyright, year=year)
+    configure_licenses(
+        output_path,
+        license_name,
+        copyright_holder=copyright,
+        year=year,
+        use_reuse=use_reuse,
+    )
 
     print("[scaffolder] removing production docker ...")
     remove_prod_docker(output_path)

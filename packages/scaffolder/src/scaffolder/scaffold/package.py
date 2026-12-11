@@ -23,7 +23,7 @@ def create_package(path: Path, package_name: str, context: dict[str, Any], /) ->
     pkg_dir = path / "packages" / package_name
     (pkg_dir / "src" / package_name).mkdir(parents=True, exist_ok=True)
     (pkg_dir / "pyproject.toml").write_text(
-        render_template("root/package.toml.jinja", context)
+        render_template("root/package.toml.jinja", context), encoding="utf-8"
     )
     for item in (path / "packages").iterdir():
         if item.name not in ("docs", package_name):

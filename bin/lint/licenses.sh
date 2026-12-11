@@ -51,7 +51,7 @@ if [[ -z "${COPYRIGHT:-}" ]]; then
 fi
 echo "COPYRIGHT is set: $COPYRIGHT"
 
-if git grep -q "SPDX-FileCopyrightText" -- ':(exclude)bin/lint/licenses.sh' >/dev/null 2>&1 && ! git grep -q "SPDX-FileCopyrightText.*$COPYRIGHT" -- ':(exclude)bin/lint/licenses.sh' >/dev/null 2>&1; then
+if git grep -qF "SPDX-FileCopyrightText" -- ':(exclude)bin/lint/licenses.sh' >/dev/null 2>&1 && ! git grep -qF -e "SPDX-FileCopyrightText" --and -e "$COPYRIGHT" -- ':(exclude)bin/lint/licenses.sh' >/dev/null 2>&1; then
     echo "COPYRIGHT ($COPYRIGHT) does not match SPDX-FileCopyrightText headers"
     exit 1
 fi
@@ -66,7 +66,7 @@ for license_file in "${LICENSE_FILES[@]}"; do
         echo "License file $license_file does not exist"
         exit 1
     fi
-    if ! grep -Pv '^[^sS]+\s*SPDX-' "$license_file" | grep -q "$COPYRIGHT" 2>/dev/null; then
+    if ! grep -Pv '^[^sS]+\s*SPDX-' "$license_file" | grep -qF "$COPYRIGHT" 2>/dev/null; then
         echo "License file $license_file does not contain COPYRIGHT"
         exit 1
     fi

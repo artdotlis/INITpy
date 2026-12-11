@@ -4,9 +4,11 @@
 
 """License configuration for a generated project."""
 
+import shutil
 from pathlib import Path
 
 from reuse.download import download_license
+from reuse.download import put_license_in_file
 from reuse.project import LICENSE_MAP
 
 from shared_utils.licenses.spdx import write_license
@@ -104,14 +106,20 @@ def configure_licenses(
     *,
     copyright_holder: str = "",
     year: int = 0,
+    use_reuse: bool = False,
 ) -> None:
     """Clear ``LICENSES/`` and download the ``LICENSE`` file.
+
+    With reuse tooling kept, ``LICENSES/`` is also populated with the
+    project license text and the CC0 text used for data files, so
+    ``reuse lint`` finds a text for every annotated identifier.
 
     Args:
         path: Root of the generated project.
         license_name: SPDX license identifier to configure.
         copyright_holder: Copyright owner written into the license text.
         year: Copyright year written into the license text.
+        use_reuse: Whether the project keeps the REUSE tooling.
     """
     _validate_license(license_name)
     clear_licenses_dir(path)
@@ -119,3 +127,9 @@ def configure_licenses(
     write_license(license_file, license_name)
     if copyright_holder and year:
         _fill_copyright(license_file, copyright_holder, year)
+    if use_reuse:
+        lic_dir = path / "LICENSES"
+        lic_dir.mkdir(exist_ok=True)
+        shutil.copy(license_file, lic_dir / f"{license_name}.txt")
+        if license_name != "CC0-1.0":
+            put_license_in_file("CC0-1.0", lic_dir / "CC0-1.0.txt")

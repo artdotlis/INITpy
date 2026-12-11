@@ -35,6 +35,6 @@ class TestRecreatesProject:
         """Rendering the template materializes its original target file."""
         out = tmp_path / template.target
         out.parent.mkdir(parents=True, exist_ok=True)
-        out.write_text(template.render(context))
+        out.write_text(template.render(context), encoding="utf-8")
         assert out.is_file(), f"not recreated: {template.name}"
-        assert out.read_text(), f"empty render: {template.name}"
+        assert out.read_text(encoding="utf-8"), f"empty render: {template.name}"

@@ -4,8 +4,8 @@
 
 
 [site]
-title = "{{ project_name }}"
-description = "{{ project_name }} documentation"
+title = {{ project_name | quoted }}
+description = {{ (project_name ~ " documentation") | quoted }}
 
 [vitepress]
 base = "/{{ project_slug }}/"
@@ -54,4 +54,4 @@ text = "API"
 link = "/ref/{{ package_name }}"
 
 [[vitepress.themeConfig.footer]]
-copyright = "Copyright © {{ year }} {{ copyright_holder }}"
+copyright = {{ ("Copyright © " ~ year ~ " " ~ copyright_holder) | quoted }}

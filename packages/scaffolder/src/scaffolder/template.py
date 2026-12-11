@@ -4,6 +4,8 @@
 
 """Jinja template rendering for scaffolded config files."""
 
+import json
+from functools import partial
 from pathlib import Path
 from typing import Any, Final
 
@@ -14,6 +16,10 @@ from jinja2.environment import Template as JinjaTemplate
 
 TEMPLATES_DIR: Final[Path] = Path(__file__).resolve().parent / "templates"
 """Directory holding the packaged Jinja templates."""
+
+
+# JSON string escaping is valid TOML too, so one filter serves both.
+_QUOTE: Final = partial(json.dumps, ensure_ascii=False)
 
 
 def load_template(
@@ -27,7 +33,7 @@ def load_template(
     Raises ``TemplateNotFound`` if the file is missing and
     ``TemplateSyntaxError`` if the source is malformed.
     """
-    return Environment(
+    env = Environment(
         loader=FileSystemLoader(str(TEMPLATES_DIR)),
         autoescape=False,  # noqa: S701
         trim_blocks=True,
@@ -36,7 +42,9 @@ def load_template(
         undefined=StrictUndefined,
         variable_start_string=variable_start_string,
         variable_end_string=variable_end_string,
-    ).get_template(template_name)
+    )
+    env.filters["quoted"] = _QUOTE
+    return env.get_template(template_name)
 
 
 def render_template(

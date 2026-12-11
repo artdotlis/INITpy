@@ -45,6 +45,7 @@ TEMPLATE_TARGETS: dict[str, str] = {
     "github/lin_lint.yml.jinja": ".github/workflows/lin_lint.yml",
     "lint/lint_env.sh.jinja": "bin/lint/lint_env.sh",
     "lint/licenses.sh.jinja": "bin/lint/licenses.sh",
+    "install/wrap.sh.jinja": "bin/install/wrap.sh",
     "docs/index.md.jinja": "packages/docs/src/index.md",
     "docs/imprint.md.jinja": "packages/docs/src/imprint.md",
     "docs/vitepress_config.toml.jinja": "packages/docs/.vitepress/config.toml",
@@ -198,6 +199,12 @@ def lint_licenses_sh_jinja() -> Template:
 
 
 @pytest.fixture
+def install_wrap_sh_jinja() -> Template:
+    """``install/wrap.sh.jinja`` -> ``bin/install/wrap.sh``."""
+    return Template("install/wrap.sh.jinja", TEMPLATE_TARGETS["install/wrap.sh.jinja"])
+
+
+@pytest.fixture
 def docs_index_md_jinja() -> Template:
     """``docs/index.md.jinja`` -> ``packages/docs/src/index.md``."""
     return Template("docs/index.md.jinja", TEMPLATE_TARGETS["docs/index.md.jinja"])
@@ -314,6 +321,12 @@ def original_lint_env_sh() -> Path:
 def original_licenses_sh() -> Path:
     """``bin/lint/licenses.sh``."""
     return _REPO_ROOT / "bin/lint/licenses.sh"
+
+
+@pytest.fixture
+def original_wrap_sh() -> Path:
+    """``bin/install/wrap.sh``."""
+    return _REPO_ROOT / "bin/install/wrap.sh"
 
 
 @pytest.fixture

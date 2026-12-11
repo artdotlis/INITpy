@@ -26,6 +26,7 @@ ORIGINAL_FIXTURES = [
     "original_github_lin_lint_yml",
     "original_lint_env_sh",
     "original_licenses_sh",
+    "original_wrap_sh",
     "original_docs_index_md",
     "original_docs_imprint_md",
     "original_docs_vitepress_config_toml",

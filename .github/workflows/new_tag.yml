@@ -46,6 +46,7 @@ jobs:
               run: |
                   TAG="v${{ steps.get_version.outputs.version }}"
                   git config user.name "github-actions[bot]"
+                  git config user.email "github-actions[bot]@users.noreply.github.com"
 
                   echo "Creating tag: $TAG"
                   git tag "$TAG"

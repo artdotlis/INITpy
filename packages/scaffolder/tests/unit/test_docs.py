@@ -29,7 +29,9 @@ class TestAmendDocs:
         """Render the docs index hero with the first API package link."""
         self._setup(tmp_path)
         amend_docs(tmp_path, context)
-        index = (tmp_path / "packages" / "docs" / "src" / "index.md").read_text()
+        index = (tmp_path / "packages" / "docs" / "src" / "index.md").read_text(
+            encoding="utf-8"
+        )
         assert f"name: {context['project_name']}" in index
         assert f"link: /ref/{context['package_name']}" in index
 
@@ -37,7 +39,9 @@ class TestAmendDocs:
         """Render the imprint for the scaffolded project, not the template's."""
         self._setup(tmp_path)
         amend_docs(tmp_path, context)
-        imprint = (tmp_path / "packages" / "docs" / "src" / "imprint.md").read_text()
+        imprint = (tmp_path / "packages" / "docs" / "src" / "imprint.md").read_text(
+            encoding="utf-8"
+        )
         maintainer = (
             f"**{context['project_name']}** is maintained by {context['author_name']}"
         )
@@ -50,7 +54,7 @@ class TestAmendDocs:
         self._setup(tmp_path)
         amend_docs(tmp_path, context)
         config = tmp_path / "packages" / "docs" / ".vitepress" / "config.toml"
-        doc = tomllib.loads(config.read_text())
+        doc = tomllib.loads(config.read_text(encoding="utf-8"))
         assert doc["site"]["title"] == context["project_name"]
 
 
@@ -62,8 +66,12 @@ class TestRemoveDocs:
         (tmp_path / "packages" / "docs").mkdir(parents=True)
         (tmp_path / "packages" / "scaffolder").mkdir(parents=True)
         (tmp_path / ".github" / "workflows").mkdir(parents=True)
-        (tmp_path / ".github" / "workflows" / "docs.yml").write_text("x")
-        (tmp_path / ".github" / "workflows" / "mac_win_test.yml").write_text("x")
+        (tmp_path / ".github" / "workflows" / "docs.yml").write_text(
+            "x", encoding="utf-8"
+        )
+        (tmp_path / ".github" / "workflows" / "mac_win_test.yml").write_text(
+            "x", encoding="utf-8"
+        )
 
         remove_docs(tmp_path)
 

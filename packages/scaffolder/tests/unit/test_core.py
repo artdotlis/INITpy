@@ -126,6 +126,7 @@ class TestRun:
             "MIT",
             copyright_holder="2026 Ann",
             year=datetime.now().year,
+            use_reuse=True,
         )
         mocks["init_and_commit"].assert_called_once_with(result, "Ann", "ann@example.com")
 

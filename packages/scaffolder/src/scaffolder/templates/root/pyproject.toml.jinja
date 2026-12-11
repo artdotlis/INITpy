@@ -6,9 +6,9 @@
 classifiers = ["Private :: Do Not Upload"]
 name = "{{ package_name if not use_monorepo else project_slug }}"
 version = "{{ version }}"
-description = """{{ description }}"""
+description = {{ description | quoted }}
 readme = "README.md"
-authors = [{ name = "{{ author_name }}", email = "{{ author_email }}" }]
+authors = [{ name = {{ author_name | quoted }}, email = {{ author_email | quoted }} }]
 license = "{{ license }}"
 keywords = ["python", "skeleton"]
 requires-python = ">=3.14,<4"

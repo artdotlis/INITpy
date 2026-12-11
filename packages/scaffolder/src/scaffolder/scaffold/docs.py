@@ -19,13 +19,13 @@ def amend_docs(path: Path, context: dict[str, Any], /) -> None:
         context: Template variables.
     """
     (path / "packages" / "docs" / "src" / "index.md").write_text(
-        render_template("docs/index.md.jinja", context)
+        render_template("docs/index.md.jinja", context), encoding="utf-8"
     )
     (path / "packages" / "docs" / "src" / "imprint.md").write_text(
-        render_template("docs/imprint.md.jinja", context)
+        render_template("docs/imprint.md.jinja", context), encoding="utf-8"
     )
     (path / "packages" / "docs" / ".vitepress" / "config.toml").write_text(
-        render_template("docs/vitepress_config.toml.jinja", context)
+        render_template("docs/vitepress_config.toml.jinja", context), encoding="utf-8"
     )
 
 

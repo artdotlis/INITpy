@@ -24,7 +24,7 @@ pytest_plugins = ("tests.fixture.template",)
 def _assert_render_matches(template: Any, context: dict[str, object]) -> None:
     """Render ``template`` and compare it to its original on disk."""
     rendered = template.render(context)
-    original = template.target_path.read_text()
+    original = template.target_path.read_text(encoding="utf-8")
     assert rendered == original, (
         f"drift: {template.name} render != original {template.target}"
     )
@@ -62,7 +62,7 @@ class TestRenderMatchesOriginal:
         TOML.
         """
         rendered = tomllib.loads(root_pyproject_toml_jinja.render(context))
-        original = tomllib.loads(original_pyproject_toml.read_text())
+        original = tomllib.loads(original_pyproject_toml.read_text(encoding="utf-8"))
         for doc in (rendered, original):
             doc["tool"]["uv"].pop("sources")
             doc["dependency-groups"].pop("mono")
@@ -89,7 +89,7 @@ class TestRenderMatchesOriginal:
         the render separately.
         """
         rendered = root_lefthook_yml_jinja.render(context)
-        original = root_lefthook_yml_jinja.target_path.read_text()
+        original = root_lefthook_yml_jinja.target_path.read_text(encoding="utf-8")
         package_line = f"        - name: {context['package_name']}"
         rendered_prefix = rendered.split(package_line, 1)[0]
         assert rendered_prefix in original
@@ -117,7 +117,7 @@ class TestRenderMatchesOriginal:
         """
         fixture = request.getfixturevalue("root_justfile_jinja")
         rendered = fixture.render(context)
-        original = fixture.target_path.read_text()
+        original = fixture.target_path.read_text(encoding="utf-8")
         package_line = f'    "$UVE" run griffe2md {context["package_name"]}'
         rendered_prefix = rendered.split(package_line, 1)[0]
         assert rendered_prefix in original
@@ -153,11 +153,33 @@ class TestRenderMatchesOriginal:
         package line is checked in the render separately.
         """
         rendered = root_package_env_jinja.render(context)
-        original = root_package_env_jinja.target_path.read_text()
+        original = root_package_env_jinja.target_path.read_text(encoding="utf-8")
         package_line = f"PKG_SCA=packages/{context['package_name']}"
         rendered_prefix = rendered.split(package_line, 1)[0]
         assert rendered_prefix in original
         assert package_line in rendered
+
+    def test_root_package_toml(
+        self, root_package_toml_jinja: Any, context: dict[str, object]
+    ) -> None:
+        """``root/package.toml.jinja`` -> a package ``pyproject.toml``.
+
+        The repo original is a fully configured package, so byte or parsed
+        equality with the rendered stub does not hold; assert the fields
+        the scaffolder derives from the context instead.
+        """
+        rendered = tomllib.loads(root_package_toml_jinja.render(context))
+        package_name = str(context["package_name"])
+        assert rendered["project"]["name"] == package_name
+        assert rendered["project"]["description"] == context["description"]
+        assert rendered["project"]["authors"] == [
+            {"name": context["author_name"], "email": context["author_email"]}
+        ]
+        assert rendered["tool"]["coverage"]["run"]["source"] == [package_name]
+        assert (
+            rendered["tool"]["coverage"]["run"]["data_file"]
+            == f".coverage.{package_name}"
+        )
 
     def test_devcontainer_devcontainer_json(
         self,
@@ -173,7 +195,9 @@ class TestRenderMatchesOriginal:
         the root and the template emits only that single compose file.
         """
         rendered = devcontainer_devcontainer_json_jinja.render(context)
-        original = devcontainer_devcontainer_json_jinja.target_path.read_text()
+        original = devcontainer_devcontainer_json_jinja.target_path.read_text(
+            encoding="utf-8"
+        )
         original_single = original.replace(
             '["../docker-compose.yml", "dev.docker-compose.yml"]',
             '["../docker-compose.yml"]',
@@ -193,7 +217,7 @@ class TestRenderMatchesOriginal:
         the render separately.
         """
         rendered = github_mac_win_test_yml_jinja.render(context)
-        original = github_mac_win_test_yml_jinja.target_path.read_text()
+        original = github_mac_win_test_yml_jinja.target_path.read_text(encoding="utf-8")
         package_line = f"            - name: Run {context['package_name']} tests"
         rendered_prefix = rendered.split(package_line, 1)[0]
         assert rendered_prefix in original
@@ -211,7 +235,7 @@ class TestRenderMatchesOriginal:
         step is checked in the render separately.
         """
         rendered = github_lin_lint_yml_jinja.render(context)
-        original = github_lin_lint_yml_jinja.target_path.read_text()
+        original = github_lin_lint_yml_jinja.target_path.read_text(encoding="utf-8")
         package_line = f"            - name: Run {context['package_name']} tests"
         rendered_prefix = rendered.split(package_line, 1)[0]
         assert rendered_prefix in original
@@ -229,6 +253,12 @@ class TestRenderMatchesOriginal:
         """``lint/licenses.sh.jinja`` -> ``bin/lint/licenses.sh``."""
         _assert_render_matches(lint_licenses_sh_jinja, context)
 
+    def test_install_wrap_sh(
+        self, install_wrap_sh_jinja: Any, context: dict[str, object]
+    ) -> None:
+        """``install/wrap.sh.jinja`` -> ``bin/install/wrap.sh``."""
+        _assert_render_matches(install_wrap_sh_jinja, context)
+
     def test_docs_index_md(
         self, docs_index_md_jinja: Any, context: dict[str, object]
     ) -> None:
@@ -240,7 +270,7 @@ class TestRenderMatchesOriginal:
         the dynamic package entry is checked separately.
         """
         rendered = docs_index_md_jinja.render(context)
-        original = docs_index_md_jinja.target_path.read_text()
+        original = docs_index_md_jinja.target_path.read_text(encoding="utf-8")
         package_link = f"link: /ref/{context['package_name']}"
         rendered_prefix = rendered.split(package_link, 1)[0]
         assert rendered_prefix in original
@@ -261,7 +291,7 @@ class TestRenderMatchesOriginal:
         line is checked in the render separately.
         """
         rendered = docs_imprint_md_jinja.render(context)
-        original = original_docs_imprint_md.read_text()
+        original = original_docs_imprint_md.read_text(encoding="utf-8")
         for line in (
             "# Imprint",
             f"SPDX-FileCopyrightText: {context['year']} {context['copyright_holder']}",
@@ -288,7 +318,9 @@ class TestRenderMatchesOriginal:
         header) are asserted to match the original.
         """
         rendered = docs_vitepress_config_toml_jinja.render(context)
-        original = docs_vitepress_config_toml_jinja.target_path.read_text()
+        original = docs_vitepress_config_toml_jinja.target_path.read_text(
+            encoding="utf-8"
+        )
         for line in (
             f'license = "{context["license"]}"',
             f'copyright = "Copyright © {context["year"]} {context["copyright_holder"]}"',

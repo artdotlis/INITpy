@@ -135,7 +135,6 @@ check_no_rewind() {
 }
 
 bump() {
-    local latest="$1"
     local cur_year cur_month
     cur_year=$((10#$(date +%Y)))
     cur_month=$((10#$(date +%m)))
@@ -190,7 +189,7 @@ main() {
     latest="$(last_tag)"
     base="${latest:-v$FILE_VER}"
     old_ver="$FILE_VER"
-    bump "$base"
+    bump
     new_ver="$(fmt_ver)"
 
     check_no_rewind "$base" "$new_ver"

@@ -4,6 +4,7 @@
 
 """Unit tests for shared_utils.repo.git."""
 
+import subprocess
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
@@ -27,6 +28,19 @@ class TestResetGit:
         """Raise FileNotFoundError when the .git directory is absent."""
         with pytest.raises(FileNotFoundError, match=r"\.git directory missing"):
             reset_git(tmp_path)
+
+
+class TestRun:
+    """Tests for the git command wrapper."""
+
+    def test_reports_stderr_on_failure(self, tmp_path: Path) -> None:
+        """Raise RuntimeError carrying git's own message."""
+        failed = subprocess.CalledProcessError(128, "git", stderr=b"boom\n")
+        with (
+            patch("subprocess.run", side_effect=failed),
+            pytest.raises(RuntimeError, match="git clone failed: boom"),
+        ):
+            clone_git(tmp_path, "https://example.com/repo.git")
 
 
 class TestInitAndCommit:

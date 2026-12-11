@@ -4,17 +4,22 @@
 
 """SPDX header and license helpers."""
 
+from collections.abc import Collection
 from pathlib import Path
 
 from reuse.comment import CommentStyle
+from reuse.comment import EmptyCommentStyle
 from reuse.comment import get_comment_style
 from reuse.download import put_license_in_file
 from reuse.header import contains_reuse_info
 
+from shared_utils.core.text import block_end
+from shared_utils.core.text import next_line
+
 
 def _find_spdx_block(
     text: str, style_cls: type[CommentStyle], /
-) -> tuple[int, str] | None:
+) -> tuple[int, int] | None:
     """Find the first SPDX comment block in `text`.
 
     Args:
@@ -22,37 +27,39 @@ def _find_spdx_block(
         style_cls: Comment style to match against.
 
     Returns:
-        A tuple of the block start offset and the comment block, or
-        ``None`` if no SPDX block is found.
+        A tuple of the block start and end offsets, or ``None`` if no SPDX
+        block is found or the style cannot express comments.
     """
+    if issubclass(style_cls, EmptyCommentStyle):
+        return None
     start = 0
     while start < len(text):
         try:
             comment = style_cls.comment_at_first_character(text[start:])
         except Exception:
-            nxt = text.find("\n", start)
-            start = (nxt + 1) if nxt != -1 else len(text)
+            start = next_line(text, start)
             continue
         if contains_reuse_info(comment):
-            return start, comment
-        nxt = text.find("\n", start)
-        if nxt == -1:
-            break
-        start = nxt + 1
+            return start, block_end(text, start, comment)
+        start = next_line(text, start)
     return None
 
 
-def strip_spdx_headers(path: Path, /) -> None:
+def strip_spdx_headers(path: Path, /, *, keep: Collection[str] = ()) -> None:
     """Remove SPDX headers and .license files from a directory tree.
 
     Args:
         path: Root directory to scan
+        keep: Relative posix paths whose headers must survive, for files
+            that cannot be re-annotated by the reuse tooling.
     """
     for fpath in path.rglob("*"):
         if not fpath.is_file():
             continue
         if fpath.name.endswith(".license"):
             fpath.unlink()
+            continue
+        if fpath.relative_to(path).as_posix() in keep:
             continue
         data = fpath.read_bytes()
         if b"SPDX" not in data:
@@ -67,10 +74,10 @@ def strip_spdx_headers(path: Path, /) -> None:
         found = _find_spdx_block(text, style_cls)
         if found is None:
             continue
-        start, comment_block = found
+        start, end = found
         before = text[:start]
-        after = text[start + len(comment_block) :].lstrip()
-        fpath.write_text(before + after)
+        after = text[end:].lstrip()
+        fpath.write_text(before + after, encoding="utf-8", newline="")
 
 
 def write_license(path: Path, license_name: str, /) -> None:

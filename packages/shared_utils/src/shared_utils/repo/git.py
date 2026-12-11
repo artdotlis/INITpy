@@ -15,8 +15,16 @@ def _git() -> str:
 
 
 def _run(args: list[str], cwd: Path | None = None, /) -> None:
-    """Run a git command with list args and no shell."""
-    subprocess.run(args, cwd=cwd, check=True, capture_output=True)  # noqa: S603
+    """Run a git command with list args and no shell.
+
+    Raises:
+        RuntimeError: If the command fails, carrying git's stderr.
+    """
+    try:
+        subprocess.run(args, cwd=cwd, check=True, capture_output=True)  # noqa: S603
+    except subprocess.CalledProcessError as exc:
+        detail = (exc.stderr or b"").decode(errors="replace").strip()
+        raise RuntimeError(f"git {args[1]} failed: {detail}") from exc
 
 
 def clone_git(path: Path, template_url: str, ref: str = "dev", /) -> None:

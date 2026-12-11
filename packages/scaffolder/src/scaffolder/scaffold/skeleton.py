@@ -38,13 +38,13 @@ def write_package_files(path: Path, package_name: str, /, *, use_monorepo: bool)
     src = pkg_dir / "src" / package_name
 
     src.mkdir(parents=True, exist_ok=True)
-    (src / "main.py").write_text(f"# TODO: Implement {package_name}\n")
+    (src / "main.py").write_text(f"# TODO: Implement {package_name}\n", encoding="utf-8")
     (src / "py.typed").touch()
-    (src / "__init__.py").write_text("__all__: list[str] = []")
+    (src / "__init__.py").write_text("__all__: list[str] = []", encoding="utf-8")
 
     if use_monorepo:
-        (pkg_dir / "README.md").write_text(f"# {package_name}\n")
-        (pkg_dir / ".env").write_text("")
+        (pkg_dir / "README.md").write_text(f"# {package_name}\n", encoding="utf-8")
+        (pkg_dir / ".env").write_text("", encoding="utf-8")
 
     tests = pkg_dir / "tests" / "unit"
     tests.mkdir(parents=True, exist_ok=True)
@@ -53,7 +53,8 @@ def write_package_files(path: Path, package_name: str, /, *, use_monorepo: bool)
 def test_placeholder() -> None:
     # TODO finish tests
     assert False
-"""
+""",
+        encoding="utf-8",
     )
 
 
@@ -123,8 +124,9 @@ def clean_root_md(path: Path, project_name: str, /) -> None:
         project_name: The new project name.
     """
     (path / "README.md").write_text(
-        render_template("root/README.md.jinja", {"project_name": project_name})
+        render_template("root/README.md.jinja", {"project_name": project_name}),
+        encoding="utf-8",
     )
-    (path / "CHANGELOG.md").write_text("")
+    (path / "CHANGELOG.md").write_text("", encoding="utf-8")
     (path / "uv.lock").unlink(True)
     (path / "pnpm-lock.yaml").unlink(True)
