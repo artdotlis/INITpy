@@ -41,22 +41,22 @@ build-backend = "uv_build"
   "{{ dep_name }}",
 ]
 {% endif %}{% if use_reuse %}dev = [
-  "commitizen ==4.19.3",
-  "pyrefly ==1.4.0",
-  "ruff ==0.17.3",
+  "commitizen ==4.20.1",
+  "pyrefly ==1.5.2",
+  "ruff ==0.17.6",
   "codespell ==2.4.3",
   "shellcheck-py ==0.11.0.1",
   "pre-commit-hooks ==6.0.0",
   "vulture ==2.16",
   "reuse ==6.3.0",
-  "lefthook ==2.2.2",
+  "lefthook ==2.3.2",
 ]
-{% else %}dev = ["commitizen ==4.19.3", "pyrefly ==1.4.0", "ruff ==0.17.3", "codespell ==2.4.3", "shellcheck-py ==0.11.0.1", "pre-commit-hooks ==6.0.0", "vulture ==2.16", "lefthook ==2.2.2"]
+{% else %}dev = ["commitizen ==4.20.1", "pyrefly ==1.5.2", "ruff ==0.17.6", "codespell ==2.4.3", "shellcheck-py ==0.11.0.1", "pre-commit-hooks ==6.0.0", "vulture ==2.16", "lefthook ==2.3.2"]
 {% endif %}{% if use_docs and use_reuse %}docs = [
   "griffe2md ==1.5.1",
 ]
 {% elif use_docs %}docs = ["griffe2md ==1.5.1"]
-{% endif %}test = ["pytest ==9.2.0", "coverage ==7.17.0", "charset-normalizer ==3.5.3"]
+{% endif %}test = ["pytest ==9.2.0", "coverage ==7.18.0", "charset-normalizer ==3.5.3"]
 
 [tool.codespell]
 count = ''
