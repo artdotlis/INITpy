@@ -1,0 +1,18 @@
+{
+    "author": {
+        "email": {{ author_email | quoted }},
+        "name": {{ author_name | quoted }}
+    },
+    "devDependencies": {
+        "@types/node": "catalog:",
+        "oxlint": "catalog:",
+        "prettier": "catalog:",
+        "typescript": "catalog:"
+    },
+    "license": "{{ license }}",
+    "name": "{{ project_slug }}",
+    "pnpm": {
+        "catalogMode": "strict"
+    },
+    "version": "{{ version }}"
+}

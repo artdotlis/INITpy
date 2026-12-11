@@ -6,7 +6,36 @@
 
 set -euo pipefail
 ROOT="$(dirname "$(realpath "$0")")/../.."
+set -a
 source "$ROOT/package.env" || { echo "Failed to source $ROOT/package.env"; exit 1; }
+
+SOFTWARE_LIC="Unlicense"
+
+if [[ ! -f "$ROOT/LICENSE" ]]; then
+    echo "LICENSE file not found: $ROOT/LICENSE"
+    exit 1
+fi
+
+LICENSE_SHORT_FILES=(
+    "$ROOT/pyproject.toml"
+)
+if [ -f "$ROOT/package.json" ]; then
+    LICENSE_SHORT_FILES+=("$ROOT/package.json")
+fi
+
+for file_path in "${LICENSE_SHORT_FILES[@]}"; do
+    if [ ! -f "$file_path" ]; then
+        echo "File not found: $file_path"
+        exit 1
+    fi
+    if ! grep -Eq "^license = \"$SOFTWARE_LIC\"|\"license\": \"$SOFTWARE_LIC\"" "$file_path"; then
+        echo "License ($SOFTWARE_LIC) not found in $file_path"
+        exit 1
+    fi
+done
+
+YEAR=$(date +%Y)
+DATA_LIC="CC0-1.0"
 
 while IFS= read -r -d '' license || [[ -n "$license" ]]; do
   original="${license%.license}"
@@ -16,26 +45,28 @@ while IFS= read -r -d '' license || [[ -n "$license" ]]; do
   fi
 done < <(find "$ROOT" -type f -name "*.license" -print0 2>/dev/null || true)
 
-SOFTWARE_LIC="Unlicense"
-DATA_LIC="CC0-1.0"
-YEAR=$(date +%Y)
-
 if [[ -z "${COPYRIGHT:-}" ]]; then
     echo "COPYRIGHT is not set or is empty"
     exit 1
 fi
 echo "COPYRIGHT is set: $COPYRIGHT"
 
-LICENSE_FILES=(
-    "$ROOT/.zensical.toml"
-)
+if git grep -qF "SPDX-FileCopyrightText" -- ':(exclude)bin/lint/licenses.sh' >/dev/null 2>&1 && ! git grep -qF -e "SPDX-FileCopyrightText" --and -e "$COPYRIGHT" -- ':(exclude)bin/lint/licenses.sh' >/dev/null 2>&1; then
+    echo "COPYRIGHT ($COPYRIGHT) does not match SPDX-FileCopyrightText headers"
+    exit 1
+fi
+
+LICENSE_FILES=()
+if [ -n "${CONFIG_DOCS:-}" ] && [ -f "$CONFIG_DOCS" ]; then
+    LICENSE_FILES+=("$CONFIG_DOCS")
+fi
 
 for license_file in "${LICENSE_FILES[@]}"; do
     if [[ ! -f "$license_file" ]]; then
         echo "License file $license_file does not exist"
         exit 1
     fi
-    if ! grep -Pv '^[^sS]+\s*SPDX-' "$license_file" | grep -q "$COPYRIGHT" 2>/dev/null; then
+    if ! grep -Pv '^[^sS]+\s*SPDX-' "$license_file" | grep -qF "$COPYRIGHT" 2>/dev/null; then
         echo "License file $license_file does not contain COPYRIGHT"
         exit 1
     fi
@@ -49,30 +80,14 @@ for license_file in "${LICENSE_FILES[@]}"; do
     fi
 done
 
-LICENSE_SHORT_FILES=(
-    "$ROOT/pyproject.toml"
-)
-
-for file_path in "${LICENSE_SHORT_FILES[@]}"; do
-    if [ ! -f "$file_path" ]; then
-        echo "File not found: $file_path"
-        exit 1
-    fi
-    if ! grep -q "$SOFTWARE_LIC" "$file_path" 2>/dev/null; then
-        echo "License ($SOFTWARE_LIC) not found in $file_path"
-        exit 1
-    fi
-done
-
 FILES=()
 
 IGNORE=(
     '^bin/lint/licenses\.sh$'
     '^bin/install/wrap\.sh$'
     '^LICENSES/'
-    '^configs/prompt/'
-    '^configs/REUSE\.toml$'
     '^packages/docs/REUSE\.toml$'
+    '^packages/scaffolder/REUSE\.toml$'
     '^packages/docs/src/.+\.md$'
     'uv\.lock$'
     'pnpm-lock\.yaml$'
@@ -108,8 +123,12 @@ else
 fi
 
 SOFTWARE=(
-    '\.py$'
-    '\.sh$'
+    '^.+\.sh$'
+    '^packages/.+\.py$'
+    '^packages/.+\.(js|ts|mts)$'
+    '^packages/.+\.css$'
+    '^packages/.+\.html$'
+    '^packages/.+\.vue$'
 )
 
 CC0_FILES=(
@@ -124,7 +143,7 @@ CC0_FILES=(
 )
 
 UNL_FILES=(
-    'Makefile$'
+    'justfile$'
     'Dockerfile$'
 )
 
@@ -153,7 +172,7 @@ for file in "${FILES[@]}"; do
         unl_to_annotate+=("$file")
         continue
     fi
-    if matches_pattern "$file_name" "${SOFTWARE[@]}"; then
+    if matches_pattern "$file" "${SOFTWARE[@]}"; then
         unl_to_annotate+=("$file")
         continue
     fi
@@ -168,13 +187,13 @@ for file in "${FILES[@]}"; do
 done
 
 if [ ${#unl_to_annotate[@]} -gt 0 ]; then
-    echo "annotating Unlicense"
+    echo "annotating UNLICENSE"
     reuse annotate -c "$COPYRIGHT" -l "$SOFTWARE_LIC" -y "$YEAR" --merge-copyrights --fallback-dot-license "${unl_to_annotate[@]}" || {
-        echo "Failed to annotate Unlicense files"
+        echo "Failed to annotate UNLICENSE files"
         exit 1
     }
 else
-    echo "No Unlicense files to annotate"
+    echo "No UNLICENSE files to annotate"
 fi
 
 if [ ${#cc0_to_annotate[@]} -gt 0 ]; then
@@ -191,3 +210,5 @@ if ! reuse lint; then
     echo "Linting failed!"
     exit 1
 fi
+
+set +a

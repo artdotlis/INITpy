@@ -3,25 +3,18 @@
 # SPDX-FileCopyrightText: 2026 Artur Lissin
 #
 # SPDX-License-Identifier: Unlicense
+
 set -euo pipefail
 
 ROOT="$(dirname "$(realpath "$0")")/../.."
 set -a
 
-source "$ROOT/package.env"
-
-echo "$UV_CACHE_DIR"
-echo "$UV_INSTALL_DIR"
-echo "$UV_PYTHON_INSTALL_DIR"
-echo "$UV_PYTHON_BIN_DIR"
-echo "$UV_TOOL_DIR"
-echo "$UV_TOOL_BIN_DIR"
-echo "$UV_NO_MODIFY_PATH"
-echo "$UV_VERSION"
+source "$ROOT/bin/install/env.sh"
 
 [[ -d "$UV_INSTALL_DIR" ]] || (curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh)
 "$UVE" python install "$PYV" --force
-rm -rf .venv
+"$UVE" python pin "$PYV"
+rm -rf "$UV_PROJECT_ENVIRONMENT"
 "$UVE" venv --python="$PYV" --relocatable --link-mode=copy --seed
 "$UVE" pip install --upgrade pip
 

@@ -1,0 +1,13 @@
+{
+    "customizations": {},
+    "dockerComposeFile": ["../docker-compose.yml"],
+    "initializeCommand": "if [ ! -f .env ]; then cat package.env > .env; fi",
+    "name": {{ project_name | quoted }},
+    "postAttachCommand": "just prepare",
+    "remoteUser": "devu",
+    "runServices": ["dev"],
+    "service": "dev",
+    "shutdownAction": "stopCompose",
+    "updateRemoteUserUID": true,
+    "workspaceFolder": "/workspace"
+}
