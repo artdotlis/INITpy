@@ -4,6 +4,8 @@ SPDX-FileCopyrightText: 2026 Artur Lissin
 SPDX-License-Identifier: CC0-1.0
 -->
 
+## v2026.12.1 (2026-12-11)
+
 ## v2026.12.0 (2026-12-11)
 
 ### Feat
