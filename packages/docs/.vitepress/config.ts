@@ -3,12 +3,12 @@
 // SPDX-License-Identifier: Unlicense
 
 import { DefaultTheme, defineConfig } from 'vitepress'
-import { Icon, type IconName, type IconPreset, type ToneName } from './theme/icons'
+import { Icon, type IconName, type IconPreset, type ToneName } from './theme/icons.ts'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { resolve, dirname } from 'node:path'
 import toml from 'toml'
-import { injectCsp } from './csp'
+import { injectCsp } from './csp.ts'
 
 /** Directory holding this config and its theme. */
 const CONFIG_DIR = dirname(fileURLToPath(import.meta.url))
