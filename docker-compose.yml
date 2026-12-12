@@ -18,6 +18,7 @@ services:
                 BIN_DEPLOY_USER: ${BIN_DEPLOY_USER}
         environment:
             SCAF_OUTPUT_DIR: /scaf
+            SCAF_HOST_DIR: ${SCAF_OUTPUT_DIR:-./PROJECTS}
         volumes:
             - ${SCAF_OUTPUT_DIR:-./PROJECTS}:/scaf:z
         tmpfs:

@@ -109,6 +109,7 @@ The `scaffolder` service provides a **production** container with the interactiv
 
 - **Host folder:** `SCAF_OUTPUT_DIR`, set at `docker compose up` time (default `./PROJECTS`).
 - **Mount:** `${SCAF_OUTPUT_DIR}:/scaf`; inside the container `SCAF_OUTPUT_DIR=/scaf`.
+- **Host path in output:** the same host folder is passed as `SCAF_HOST_DIR`, so the CLI prints `SCAF_HOST_DIR/<project-name>` instead of the in-container `/scaf/<project-name>`.
 - The CLI treats `SCAF_OUTPUT_DIR` as a fixed prefix: the output-directory prompt is skipped and the project name is appended to it.
 - **Source ref:** `SCAF_REF`, set at run time, selects which INITpy ref to clone (any branch or tag). When unset the CLI clones the release tag `v<version>`.
 

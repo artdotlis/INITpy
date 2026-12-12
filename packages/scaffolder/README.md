@@ -41,7 +41,7 @@ scaffolder
 
 ### In the production container
 
-The root `docker-compose.yml` `scaffolder` service mounts `${SCAF_OUTPUT_DIR}` (default `./PROJECTS`) at `/scaf` and exposes it to the CLI as `SCAF_OUTPUT_DIR`. The CLI uses it as a fixed prefix: the output-directory prompt is skipped and the project name is appended.
+The root `docker-compose.yml` `scaffolder` service mounts `${SCAF_OUTPUT_DIR}` (default `./PROJECTS`) at `/scaf` and exposes it to the CLI as `SCAF_OUTPUT_DIR`. The CLI uses it as a fixed prefix: the output-directory prompt is skipped and the project name is appended. The host folder is also exposed as `SCAF_HOST_DIR`, so the printed path is the host path, not `/scaf`.
 
 ```bash
 docker compose up -d

@@ -10,7 +10,7 @@ from unittest.mock import MagicMock
 from unittest.mock import patch
 
 import pytest
-from scaffolder.scaffold.core import ScaffoldArgs, clone_ref, run
+from scaffolder.scaffold.core import ScaffoldArgs, clone_ref, display_path, run
 from shared_utils.core.constants import VERSION
 
 pytest_plugins = ("tests.fixture.mock", "tests.fixture.template")
@@ -35,6 +35,27 @@ def _args(tmp_path: Path, **overrides: object) -> ScaffoldArgs:
     }
     kwargs.update(overrides)
     return ScaffoldArgs(**kwargs)  # type: ignore[arg-type]
+
+
+class TestDisplayPath:
+    """Tests for showing the host folder behind the container mount."""
+
+    def test_maps_container_path_to_host_dir(self) -> None:
+        """Replace the mount point with the host folder it comes from."""
+        env = {"SCAF_OUTPUT_DIR": "/scaf", "SCAF_HOST_DIR": "/host/projects"}
+        with patch.dict("os.environ", env, clear=True):
+            assert display_path(Path("/scaf/proj")) == Path("/host/projects/proj")
+
+    def test_keeps_path_without_host_dir(self) -> None:
+        """Leave the path alone when no host folder is known."""
+        with patch.dict("os.environ", {"SCAF_OUTPUT_DIR": "/scaf"}, clear=True):
+            assert display_path(Path("/scaf/proj")) == Path("/scaf/proj")
+
+    def test_keeps_path_outside_mount(self) -> None:
+        """Leave paths outside the mount point alone."""
+        env = {"SCAF_OUTPUT_DIR": "/scaf", "SCAF_HOST_DIR": "/host/projects"}
+        with patch.dict("os.environ", env, clear=True):
+            assert display_path(Path("/elsewhere/proj")) == Path("/elsewhere/proj")
 
 
 class TestCloneRef:

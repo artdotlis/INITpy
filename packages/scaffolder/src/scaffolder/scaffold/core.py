@@ -50,6 +50,23 @@ def clone_ref() -> str:
     return f"v{VERSION}"
 
 
+def display_path(path: Path) -> Path:
+    """Translate a container path to the host folder it is mounted from.
+
+    Returns ``path`` unchanged unless both ``SCAF_HOST_DIR`` (host folder) and
+    ``SCAF_OUTPUT_DIR`` (in-container mount point) are set.
+    """
+    host_dir = (os.environ.get("SCAF_HOST_DIR") or "").strip()
+    container_dir = (os.environ.get("SCAF_OUTPUT_DIR") or "").strip()
+    if not host_dir or not container_dir:
+        return path
+    try:
+        relative = path.relative_to(container_dir)
+    except ValueError:
+        return path
+    return Path(host_dir) / relative
+
+
 @dataclass(slots=True, frozen=True)
 class ScaffoldArgs:
     """Bundle of user-provided scaffold options."""
@@ -217,5 +234,5 @@ def run(args: ScaffoldArgs) -> Path:
     print("[scaffolder] committing generated project ...")
     init_and_commit(output_path, author_name, author_email)
 
-    print(f"[scaffolder] done: {output_path}")
+    print(f"[scaffolder] done: {display_path(output_path)}")
     return output_path
