@@ -27,11 +27,22 @@ _ANSWERS = [
     "",
     "Copyright",
     "",
+    "",
     "mypkg",
 ]
-OUTPUT, NAME, DESCRIPTION, AUTHOR, EMAIL, LICENSE, REUSE, COPYRIGHT, MONOREPO, PACKAGE = (
-    range(10)
-)
+(
+    OUTPUT,
+    NAME,
+    DESCRIPTION,
+    AUTHOR,
+    EMAIL,
+    LICENSE,
+    REUSE,
+    COPYRIGHT,
+    MONOREPO,
+    DOCS,
+    PACKAGE,
+) = range(11)
 
 
 def _inputs(
@@ -192,6 +203,7 @@ class TestRunCli:
             pytest.param(LICENSE, ["INVALID"], id="invalid-license"),
             pytest.param(REUSE, ["maybe"], id="invalid-reuse"),
             pytest.param(MONOREPO, ["maybe"], id="invalid-monorepo"),
+            pytest.param(DOCS, ["maybe"], id="invalid-docs"),
         ],
     )
     def test_rejected_answer_is_retried(
@@ -232,7 +244,7 @@ class TestRunCli:
     def test_python_only_package_is_project(self) -> None:
         """A Python-only project uses the project name as its package."""
         mock = _drive(
-            _inputs(accepted={MONOREPO: "n"}, skipped=(PACKAGE,)),
+            _inputs(accepted={MONOREPO: "n"}, skipped=(DOCS, PACKAGE)),
             return_value=Path("/x"),
         )
         args = mock.call_args[0][0]
@@ -251,6 +263,13 @@ class TestRunCli:
         assert args.use_reuse is True
         assert args.use_docs is True
 
+    def test_no_docs_answer_drops_docs_subpackage(self) -> None:
+        """A 'no docs' answer keeps the monorepo and drops the docs package."""
+        mock = _drive(_inputs(accepted={DOCS: "n"}), return_value=Path("/x"))
+        args = mock.call_args[0][0]
+        assert args.use_monorepo is True
+        assert args.use_docs is False
+
     def test_no_reuse_answer_keeps_docs(self) -> None:
         """Explicit 'n' drops reuse tooling but monorepo still keeps docs."""
         mock = _drive(_inputs(accepted={REUSE: "n"}), return_value=Path("/x"))
@@ -260,7 +279,10 @@ class TestRunCli:
 
     def test_no_monorepo_disables_docs(self) -> None:
         """A 'no monorepo' answer forces a python-only project without docs."""
-        mock = _drive(_inputs(accepted={MONOREPO: "n"}), return_value=Path("/x"))
+        mock = _drive(
+            _inputs(accepted={MONOREPO: "n"}, skipped=(DOCS,)),
+            return_value=Path("/x"),
+        )
         args = mock.call_args[0][0]
         assert args.use_monorepo is False
         assert args.use_docs is False

@@ -111,8 +111,10 @@ def run_cli() -> None:
     if needs_copyright or use_reuse:
         copyright_holder = _prompt_non_empty("Copyright holder: ")
     use_monorepo = _prompt_yes_no("Use monorepo layout? [Y/n] ")
-    use_docs = use_monorepo
-    if not use_monorepo:
+    if use_monorepo:
+        use_docs = _prompt_yes_no("Include docs subpackage? [Y/n] ")
+    else:
+        use_docs = False
         print("Python-only layout: docs and node tooling dropped")
     package_name = _prompt_package_name(project_name, use_monorepo)
 
