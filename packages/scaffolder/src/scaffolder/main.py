@@ -13,7 +13,7 @@ from pathlib import Path
 from reuse.project import LICENSE_MAP
 from shared_utils.core.names import sanitize_package_name
 
-from scaffolder.scaffold.core import ScaffoldArgs, run
+from scaffolder.scaffold.core import ScaffoldArgs, display_path, run
 from scaffolder.scaffold.licenses import license_copyright_flags
 
 
@@ -134,7 +134,7 @@ def run_cli() -> None:
                 use_year=needs_year,
             )
         )
-        print(f"\n✅ '{project_name}' → {result.absolute()}")
+        print(f"\n✅ '{project_name}' → {display_path(result.absolute())}")
     except Exception as exc:
         if not isinstance(exc, FileExistsError):
             partial = Path(output_dir) / project_name
