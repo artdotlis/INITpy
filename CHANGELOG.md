@@ -4,6 +4,12 @@ SPDX-FileCopyrightText: 2026 Artur Lissin
 SPDX-License-Identifier: CC0-1.0
 -->
 
+## v2026.12.3 (2026-12-13)
+
+### Fix
+
+- **scaffolder**: drop docs deps from the pnpm workspace without docs
+
 ## v2026.12.2 (2026-12-12)
 
 ### Feat
