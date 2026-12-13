@@ -13,6 +13,7 @@ import subprocess
 import tomllib
 from collections.abc import Callable
 from collections.abc import Iterator
+from datetime import datetime
 from pathlib import Path
 from unittest.mock import patch
 
@@ -192,7 +193,9 @@ class TestAllVariants:
             (pkg_dir / "pyproject.toml").read_text(encoding="utf-8")
         )
         assert pyproject["project"]["name"] == pkg
-        assert pyproject["project"]["version"] == "0.1.0"
+        assert pyproject["project"]["version"] == (
+            f"{datetime.now().year}.{datetime.now().month:02d}.0"
+        )
         assert pyproject["project"]["description"] == "A demo"
 
     @pytest.mark.parametrize(("use_monorepo", "use_docs", "use_reuse"), _VARIANTS)

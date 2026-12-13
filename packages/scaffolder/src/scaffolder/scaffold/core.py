@@ -127,7 +127,8 @@ def run(args: ScaffoldArgs) -> Path:
         )
     package_name = sanitize_package_name(args.package_name or project_name)
     dep_name = sanitize_package_name_dep_group(package_name)
-    year = datetime.now().year
+    now = datetime.now()
+    year = now.year
     output_dir_path = Path(output_dir)
     output_path = output_dir_path / project_name
     if output_path.resolve().parent != output_dir_path.resolve():
@@ -138,7 +139,7 @@ def run(args: ScaffoldArgs) -> Path:
 
     package_ctx = {
         "package_name": package_name,
-        "version": "0.1.0",
+        "version": f"{year}.{now.month:02d}.0",
         "description": description,
         "author_name": author_name,
         "author_email": author_email,
