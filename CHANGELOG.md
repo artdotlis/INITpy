@@ -4,6 +4,12 @@ SPDX-FileCopyrightText: 2026 Artur Lissin
 SPDX-License-Identifier: CC0-1.0
 -->
 
+## v2026.12.4 (2026-12-13)
+
+### Fix
+
+- **scaffolder**: skip docs tooling when docs are not scaffolded
+
 ## v2026.12.3 (2026-12-13)
 
 ### Fix
