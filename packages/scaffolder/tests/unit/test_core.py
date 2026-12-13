@@ -130,7 +130,7 @@ class TestRun:
         assert mocks["create_package"].call_args.args[1] == "my_project"
         pkg_ctx = mocks["create_package"].call_args.args[2]
         assert pkg_ctx["package_name"] == "my_project"
-        assert pkg_ctx["version"] == "0.1.0"
+        assert pkg_ctx["version"] == f"{datetime.now().year}.{datetime.now().month:02d}.0"
         root_ctx = mocks["correct_core_project"].call_args.args[1]
         assert root_ctx["project_name"] == "My Project"
         assert root_ctx["project_slug"] == "my-project"
