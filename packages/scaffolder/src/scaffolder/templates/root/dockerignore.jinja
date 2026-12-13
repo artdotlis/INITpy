@@ -34,9 +34,9 @@
 **/.mypy_cache
 **/.ruff_cache
 **/.pytest_cache
-**/.vitepress/cache
+{% if use_docs %}**/.vitepress/cache
 **/.vitepress/dist
-**/.coverage
+{% endif %}**/.coverage
 **/.coverage.*
 **/dist
 {% if use_monorepo %}**/node_modules

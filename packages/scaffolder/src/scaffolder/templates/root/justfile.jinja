@@ -19,12 +19,14 @@ prepare: setup
     case "${COMPONENT:-all}" in \
         py) "$UVE" sync --frozen;; \
 {% if use_monorepo %}
+{% if use_docs %}
         docs) "$UVE" sync --frozen && "$PNPME" install --frozen-lockfile;; \
+{% endif %}
         all) "$UVE" sync --frozen --all-groups && "$PNPME" install --frozen-lockfile;; \
 {% else %}
         all) "$UVE" sync --frozen --all-groups;; \
 {% endif %}
-        *) echo "Error: unknown component '${COMPONENT:-}' (use py, docs or all)" >&2; exit 1;; \
+        *) echo "Error: unknown component '${COMPONENT:-}' (use py{% if use_docs %}, docs{% endif %} or all)" >&2; exit 1;; \
     esac
     if [ "$DISABLE_GIT_ADD" = "1" ]; then \
         echo "Skipping git operations (DISABLE_GIT_ADD=1)"; \
@@ -82,14 +84,14 @@ bump:
 
 lock:
     "$UVE" lock
-{% if use_docs %}
-    cd "$PKG_DOC" && "$PNPME" install --lockfile-only
+{% if use_monorepo %}
+    "$PNPME" install --lockfile-only
 {% endif %}
 
 update:
     "$UVE" lock -U
-{% if use_docs %}
-    cd "$PKG_DOC" && "$PNPME" update
+{% if use_monorepo %}
+    "$PNPME" update
 {% endif %}
 
 com:

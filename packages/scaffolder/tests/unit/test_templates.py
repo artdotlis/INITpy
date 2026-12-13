@@ -64,3 +64,23 @@ def test_pnpm_workspace_without_docs_drops_docs_deps(
     for dep in ("vitepress", "vite", "vue", "vitest", "toml", "esbuild"):
         assert dep not in rendered
     assert "oxlint" in rendered
+
+
+def test_dockerignore_without_docs_has_no_vitepress(
+    request: pytest.FixtureRequest, context: dict[str, object]
+) -> None:
+    """The docs build output is only ignored when docs are kept."""
+    template = request.getfixturevalue("root_dockerignore_jinja")
+    assert "vitepress" not in template.render({**context, "use_docs": False})
+    assert "vitepress" in template.render(context)
+
+
+def test_justfile_without_docs_has_no_docs_component(
+    request: pytest.FixtureRequest, context: dict[str, object]
+) -> None:
+    """A monorepo without docs offers py and all, but still locks pnpm."""
+    template = request.getfixturevalue("root_justfile_jinja")
+    rendered = template.render({**context, "use_docs": False})
+    assert "docs)" not in rendered
+    assert "(use py or all)" in rendered
+    assert '"$PNPME" install --lockfile-only' in rendered
