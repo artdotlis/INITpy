@@ -4,6 +4,16 @@ SPDX-FileCopyrightText: 2026 Artur Lissin
 SPDX-License-Identifier: CC0-1.0
 -->
 
+## v2026.12.5 (2026-12-13)
+
+### Feat
+
+- **scaffolder**: seed generated projects with calver version
+
+### Fix
+
+- **install**: resolve node tooling paths against the repo root
+
 ## v2026.12.4 (2026-12-13)
 
 ### Fix
