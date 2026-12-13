@@ -52,3 +52,15 @@ def test_template_fixture_loads(request: pytest.FixtureRequest, path: str) -> No
     assert template.path.is_file()
     assert isinstance(jinja_template, JinjaTemplate)
     assert jinja_template.name == template.name
+
+
+def test_pnpm_workspace_without_docs_drops_docs_deps(
+    request: pytest.FixtureRequest, context: dict[str, object]
+) -> None:
+    """A monorepo without docs keeps only the root lint tooling."""
+    template = request.getfixturevalue("root_pnpm-workspace_yaml_jinja")
+    rendered = template.render({**context, "use_docs": False})
+    assert "packages:" not in rendered
+    for dep in ("vitepress", "vite", "vue", "vitest", "toml", "esbuild"):
+        assert dep not in rendered
+    assert "oxlint" in rendered
