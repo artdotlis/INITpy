@@ -4,6 +4,12 @@ SPDX-FileCopyrightText: 2026 Artur Lissin
 SPDX-License-Identifier: CC0-1.0
 -->
 
+## v2026.12.6 (2026-12-20)
+
+### Fix
+
+- contain tool envs and repair silent lint hook failures
+
 ## v2026.12.5 (2026-12-13)
 
 ### Feat
