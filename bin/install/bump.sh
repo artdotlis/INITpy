@@ -144,10 +144,7 @@ bump() {
         YEAR=$cur_year
         MONTH=$cur_month
         PATCH=0
-        return
-    fi
-
-    if (( cur_year > YEAR || (cur_year == YEAR && cur_month > MONTH) )); then
+    elif (( cur_year > YEAR || (cur_year == YEAR && cur_month > MONTH) )); then
         YEAR=$cur_year
         MONTH=$cur_month
         PATCH=0
@@ -166,18 +163,18 @@ generate_changelog() {
     prev="$(changelog_version)"
     if [[ -z "$prev" ]]; then
         cz changelog --unreleased-version "v$ver"
-        return
-    fi
-    if ! git rev-parse -q --verify "refs/tags/v$prev" >/dev/null; then
-        rev="$(git log -1 --format=%H -S"version = \"$prev\"" -- "$PYPROJECT")"
-        if [[ -z "$rev" ]]; then
-            echo "[calver] no commit releases $prev, cannot anchor the changelog" >&2
-            exit 1
+    else
+        if ! git rev-parse -q --verify "refs/tags/v$prev" >/dev/null; then
+            rev="$(git log -1 --format=%H -S"version = \"$prev\"" -- "$PYPROJECT")"
+            if [[ -z "$rev" ]]; then
+                echo "[calver] no commit releases $prev, cannot anchor the changelog" >&2
+                exit 1
+            fi
+            git tag "v$prev" "$rev"
+            TEMP_TAG="v$prev"
         fi
-        git tag "v$prev" "$rev"
-        TEMP_TAG="v$prev"
+        cz changelog --incremental --unreleased-version "v$ver"
     fi
-    cz changelog --incremental --unreleased-version "v$ver"
 }
 
 

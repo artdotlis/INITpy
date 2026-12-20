@@ -4,7 +4,6 @@
 
 """Justfile automation helpers."""
 
-import os
 import shutil
 import subprocess
 import sys
@@ -25,14 +24,15 @@ def lock_project(path: Path, /) -> None:
 
     Args:
         path: Directory containing the justfile to run.
+
+    Raises:
+        subprocess.CalledProcessError: If the ``just lock`` command fails.
     """
     if _tools_available():
         subprocess.run(  # noqa: S603
             [shutil.which("just") or "just", "lock"],
             cwd=path,
             check=True,
-            capture_output=True,
-            env=dict(os.environ),
         )
     else:
         print("[scaffolder] uv/pnpm/just missing, skipping lock", file=sys.stderr)

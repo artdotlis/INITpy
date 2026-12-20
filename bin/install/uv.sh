@@ -11,7 +11,7 @@ set -a
 
 source "$ROOT/bin/install/env.sh"
 
-[[ -d "$UV_INSTALL_DIR" ]] || (curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh)
+[[ -x "$UVE" ]] || (curl -LsSf "https://astral.sh/uv/$UV_VERSION/install.sh" | sh)
 "$UVE" python install "$PYV" --force
 "$UVE" python pin "$PYV"
 rm -rf "$UV_PROJECT_ENVIRONMENT"
