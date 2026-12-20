@@ -49,7 +49,7 @@ def package_abbrev(package_name: str, /) -> str:
     Returns:
         The first three characters of the name, uppercased.
     """
-    return package_name.upper()[0:3]
+    return package_name.upper()[:3]
 
 
 def package_env_var(package_name: str, /) -> str:

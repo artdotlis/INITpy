@@ -13,8 +13,8 @@ import { PhPersonSimple } from '@phosphor-icons/vue';
  * navbar. It is injected through the `nav-bar-content-after` Layout slot and
  * stays mounted across route changes.
  *
- * The control is an icon button that opens a panel with three toggles — high
- * contrast, reduced motion, and a dyslexia-friendly font — mirroring the
+ * The control is an icon button that opens a panel with three toggles: high
+ * contrast, reduced motion, and a dyslexia-friendly font. It mirrors the
  * reference implementation. Preferences persist in `localStorage`. The mode
  * rules and the fonts live in `style.css`; nothing is loaded externally.
  */

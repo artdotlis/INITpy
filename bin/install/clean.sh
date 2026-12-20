@@ -17,9 +17,14 @@ DIRS=("${FNM_HOME:-}" "${UV_HOME:-}" "${PNPM_HOME:-}" "${PNPM_STORE:-}" "${UV_PR
 
 for dir in "${DIRS[@]}"; do
     [[ -z "$dir" ]] && continue
-    [[ -e "$ROOT/$dir" ]] || continue
+    # WARN: skip absolute overrides outside $ROOT, else rm -rf leaves the repo
+    if [[ "$dir" != /* ]]; then
+        dir="$ROOT/$dir"
+    fi
+    [[ "$dir" == "$ROOT"/* ]] || continue
+    [[ -e "$dir" ]] || continue
     echo "  removing $dir"
-    rm -rf -- "$ROOT/${dir:?}"
+    rm -rf -- "${dir:?}"
 done
 
 echo "Cleaning project caches, test artifacts, and build output..."

@@ -7,6 +7,9 @@
 set -euo pipefail
 ROOT="$(dirname "$(realpath "$0")")/../.."
 
+# WARN: PKG and the env-file vars live in package.env; source env.sh or standalone runs die on set -u.
+source "$ROOT/bin/install/env.sh"
+
 ROOT_ENV="$ROOT/package.env"
 DOCKER_DIR="$ROOT/configs/docker"
 

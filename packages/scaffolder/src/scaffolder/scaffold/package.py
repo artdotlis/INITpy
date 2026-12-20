@@ -5,7 +5,6 @@
 """Package creation for scaffolding."""
 
 import shutil
-
 from pathlib import Path
 from typing import Any
 
