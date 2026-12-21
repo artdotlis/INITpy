@@ -45,7 +45,7 @@ class TestClearLicensesDir:
 
     def test_noop_when_no_licenses_dir(self, tmp_path: Path) -> None:
         """Do nothing when the LICENSES directory is absent."""
-        clear_licenses_dir(tmp_path)  # should not raise
+        clear_licenses_dir(tmp_path)
 
 
 class TestValidateLicense:
@@ -53,7 +53,7 @@ class TestValidateLicense:
 
     def test_known_license_passes(self) -> None:
         """Accept a known SPDX license identifier."""
-        _validate_license("MIT")  # should not raise
+        _validate_license("MIT")
 
     def test_unknown_license_raises(self) -> None:
         """Raise ValueError for an unknown SPDX license identifier."""

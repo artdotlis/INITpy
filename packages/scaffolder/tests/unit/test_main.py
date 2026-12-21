@@ -191,6 +191,17 @@ class TestRunCli:
         )
         assert mock.call_args[0][0].package_name == "mypkg"
 
+    def test_monorepo_rejects_docs_package_name(self) -> None:
+        """The reserved docs package name is rejected until another is given."""
+        mock = _drive(
+            _inputs(
+                retried={PACKAGE: ["docs", "Docs "]},
+                accepted={PACKAGE: "mypkg"},
+            ),
+            return_value=Path("/x"),
+        )
+        assert mock.call_args[0][0].package_name == "mypkg"
+
     @pytest.mark.parametrize(
         ("index", "rejected_values"),
         [

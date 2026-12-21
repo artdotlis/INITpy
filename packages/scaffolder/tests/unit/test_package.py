@@ -28,7 +28,8 @@ class TestCreatePackage:
         package_name = str(context["package_name"])
         create_package(tmp_path, package_name, context)
         doc = _toml(tmp_path / "packages" / package_name / "pyproject.toml")
-        assert doc["project"]["name"] == package_name
+        assert doc["project"]["name"] == context["package_dist_name"]
+        assert doc["tool"]["uv"]["build-backend"]["module-name"] == package_name
         assert doc["project"]["description"] == context["description"]
         assert doc["project"]["dependencies"] == []
         assert doc["tool"]["coverage"]["run"]["source"] == [package_name]

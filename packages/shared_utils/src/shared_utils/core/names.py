@@ -40,6 +40,32 @@ def sanitize_package_name_dep_group(name: str, /) -> str:
     return sanitized or "project"
 
 
+def package_scope(project_name: str, /) -> str:
+    """Return the npm scope of a project.
+
+    Args:
+        project_name: The project name.
+
+    Returns:
+        The scope, for example ``@my-project``.
+    """
+    return f"@{sanitize_package_name_dep_group(project_name)}"
+
+
+def scoped_package_name(project_name: str, package_name: str, /) -> str:
+    """Return the full npm package name of a package inside a project.
+
+    Args:
+        project_name: The project name, used as the scope.
+        package_name: The package name inside the project.
+
+    Returns:
+        The scoped name, for example ``@my-project/docs``.
+    """
+    package_slug = sanitize_package_name_dep_group(package_name)
+    return f"{package_scope(project_name)}/{package_slug}"
+
+
 def package_abbrev(package_name: str, /) -> str:
     """Return the uppercase three-letter abbreviation of a package name.
 
@@ -74,3 +100,21 @@ def package_env_file(package_name: str, /) -> str:
         The env-file variable, for example ``ABC_ENV``.
     """
     return f"{package_abbrev(package_name)}_ENV"
+
+
+def dotted_package_name(project_name: str, package_name: str) -> str:
+    """Build the Python distribution name for a package.
+
+    Python packaging rejects ``@`` and ``/`` in ``[project] name``, so the
+    npm-style scope is written with a dot instead.
+
+    Args:
+        project_name: Project name as entered by the user.
+        package_name: Package name as entered by the user.
+
+    Returns:
+        ``<project_slug>.<package_name>``; the package part keeps underscores.
+    """
+    project_slug = sanitize_package_name_dep_group(project_name)
+    package_slug = sanitize_package_name(package_name)
+    return f"{project_slug}.{package_slug}"

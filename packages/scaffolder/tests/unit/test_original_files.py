@@ -4,9 +4,11 @@
 
 """Verify each per-original-file fixture resolves to a present file."""
 
+import json
 from pathlib import Path
 
 import pytest
+from shared_utils.core.names import scoped_package_name
 
 pytest_plugins = ("tests.fixture.template",)
 
@@ -42,3 +44,14 @@ def test_original_file_fixture_resolves(
     path: Path = request.getfixturevalue(fixture_name)
     assert path.is_file(), f"missing original: {fixture_name} -> {path}"
     assert path.stat().st_size > 0, f"empty original: {path}"
+
+
+def test_every_package_manifest_is_scoped() -> None:
+    """Name every ``packages/<dir>/package.json`` ``@<project>/<dir>``."""
+    root = Path(__file__).resolve().parents[4]
+    project = json.loads((root / "package.json").read_text())["name"]
+    manifests = sorted((root / "packages").glob("*/package.json"))
+    assert manifests
+    for manifest in manifests:
+        name = json.loads(manifest.read_text())["name"]
+        assert name == scoped_package_name(project, manifest.parent.name)

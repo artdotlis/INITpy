@@ -14,8 +14,13 @@ def _git() -> str:
     return shutil.which("git") or "git"
 
 
-def _run(args: list[str], cwd: Path | None = None, /) -> None:
+def _run(op: str, args: list[str], cwd: Path | None = None, /) -> None:
     """Run a git command with list args and no shell.
+
+    Args:
+        op: Git subcommand named in the error message.
+        args: Full argument list, including the git executable.
+        cwd: Working directory for the command.
 
     Raises:
         RuntimeError: If the command fails, carrying git's stderr.
@@ -24,7 +29,7 @@ def _run(args: list[str], cwd: Path | None = None, /) -> None:
         subprocess.run(args, cwd=cwd, check=True, capture_output=True)  # noqa: S603
     except subprocess.CalledProcessError as exc:
         detail = (exc.stderr or b"").decode(errors="replace").strip()
-        raise RuntimeError(f"git {args[1]} failed: {detail}") from exc
+        raise RuntimeError(f"git {op} failed: {detail}") from exc
 
 
 def clone_git(path: Path, template_url: str, ref: str = "dev", /) -> None:
@@ -39,7 +44,7 @@ def clone_git(path: Path, template_url: str, ref: str = "dev", /) -> None:
         shutil.rmtree(path)
     path.mkdir(parents=True, exist_ok=True)
 
-    _run([_git(), "clone", "--branch", ref, template_url, str(path)])
+    _run("clone", [_git(), "clone", "--branch", ref, template_url, str(path)])
 
 
 def reset_git(path: Path, /) -> None:
@@ -65,9 +70,10 @@ def init_and_commit(path: Path, author_name: str, author_email: str, /) -> None:
         author_name: Name for the commit author.
         author_email: Email for the commit author.
     """
-    _run([_git(), "init", "--initial-branch=main"], path)
-    _run([_git(), "add", "."], path)
+    _run("init", [_git(), "init", "--initial-branch=main"], path)
+    _run("add", [_git(), "add", "."], path)
     _run(
+        "commit",
         [
             _git(),
             "-c",

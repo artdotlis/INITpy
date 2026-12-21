@@ -55,8 +55,8 @@ run-tests:
     "$UVE" run lefthook run tests
 
 run-build:
-    "$UVE" build --package shared-utils && \
-    "$UVE" build --package scaffolder
+    "$UVE" build --package initpy.shared_utils && \
+    "$UVE" build --package initpy.scaffolder
 
 bump:
     bash "$BIN_RUN_UNSTAGED" && \

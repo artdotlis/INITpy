@@ -22,8 +22,8 @@ default-groups = ["mono"]
 py-modules = []
 
 [tool.uv.sources]
-scaffolder = { workspace = true }
-shared_utils = { workspace = true }
+"initpy.scaffolder" = { workspace = true }
+"initpy.shared_utils" = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -33,8 +33,8 @@ exclude = [
 
 [dependency-groups]
 mono = [
-  "shared-utils",
-  "scaffolder",
+  "initpy.shared_utils",
+  "initpy.scaffolder",
 ]
 dev = [
   "commitizen ==4.20.1",

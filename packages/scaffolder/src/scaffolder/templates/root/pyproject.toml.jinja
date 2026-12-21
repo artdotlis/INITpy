@@ -22,7 +22,7 @@ default-groups = ["mono"]
 py-modules = []
 
 [tool.uv.sources]
-{{ package_name }} = { workspace = true }
+"{{ package_dist_name }}" = { workspace = true }
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -38,7 +38,7 @@ build-backend = "uv_build"
 
 [dependency-groups]
 {% if use_monorepo %}mono = [
-  "{{ dep_name }}",
+  "{{ package_dist_name }}",
 ]
 {% endif %}{% if use_reuse %}dev = [
   "commitizen ==4.20.1",

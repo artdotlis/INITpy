@@ -18,7 +18,6 @@ TEMPLATES_DIR: Final[Path] = Path(__file__).resolve().parent / "templates"
 """Directory holding the packaged Jinja templates."""
 
 
-# JSON string escaping is valid TOML too, so one filter serves both.
 _QUOTE: Final = partial(json.dumps, ensure_ascii=False)
 
 

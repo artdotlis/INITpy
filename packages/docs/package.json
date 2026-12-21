@@ -15,7 +15,7 @@
         "vitest": "catalog:",
         "vue": "catalog:"
     },
-    "name": "docs",
+    "name": "@initpy/docs",
     "private": true,
     "scripts": {
         "build": "vitepress build",
