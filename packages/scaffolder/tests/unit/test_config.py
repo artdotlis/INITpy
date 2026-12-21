@@ -62,7 +62,11 @@ class TestCorrectCoreProject:
         (tmp_path / ".devcontainer").mkdir(parents=True)
         (tmp_path / "bin" / "lint").mkdir(parents=True)
         correct_core_project(tmp_path, dict(context, use_docs=True))
-        assert (tmp_path / "packages" / "docs" / "package.json").is_file()
+        manifest = tmp_path / "packages" / "docs" / "package.json"
+        assert manifest.is_file()
+        assert (
+            json.loads(manifest.read_text())["name"] == f"@{context['project_slug']}/docs"
+        )
 
     def test_skips_docs_package_when_no_docs(
         self, tmp_path: Path, context: dict[str, object]

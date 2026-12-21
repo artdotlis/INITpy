@@ -120,7 +120,7 @@ class TestWritePackageFiles:
         )
         assert (pkg / "src" / "my_pkg" / "py.typed").exists()
         assert (pkg / "src" / "my_pkg" / "__init__.py").read_text() == (
-            "__all__: list[str] = []"
+            "__all__: list[str] = []\n"
         )
         assert (pkg / "README.md").read_text() == "# my_pkg\n"
         assert (pkg / ".env").exists()

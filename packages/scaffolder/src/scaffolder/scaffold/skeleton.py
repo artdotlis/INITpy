@@ -40,7 +40,7 @@ def write_package_files(path: Path, package_name: str, /, *, use_monorepo: bool)
     src.mkdir(parents=True, exist_ok=True)
     (src / "main.py").write_text(f"# TODO: Implement {package_name}\n", encoding="utf-8")
     (src / "py.typed").touch()
-    (src / "__init__.py").write_text("__all__: list[str] = []", encoding="utf-8")
+    (src / "__init__.py").write_text("__all__: list[str] = []\n", encoding="utf-8")
 
     if use_monorepo:
         (pkg_dir / "README.md").write_text(f"# {package_name}\n", encoding="utf-8")

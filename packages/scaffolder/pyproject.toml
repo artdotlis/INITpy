@@ -4,7 +4,7 @@
 
 [project]
 classifiers = ["Private :: Do Not Upload"]
-name = "scaffolder"
+name = "initpy.scaffolder"
 version = "2026.12.6"
 description = "Automation suite for INITpy-based projects."
 readme = "README.md"
@@ -14,19 +14,22 @@ authors = [
 requires-python = ">=3.14,<4"
 dependencies = [
   "jinja2 ==3.1.6",
-  "shared_utils",
+  "initpy.shared_utils",
   "reuse ==6.3.0"
 ]
 
 [project.scripts]
 scaffolder = "scaffolder.main:run_cli"
 
+[tool.uv.build-backend]
+module-name = "scaffolder"
+
 [build-system]
 requires = ["uv_build>=0.11.26,<0.15.0"]
 build-backend = "uv_build"
 
 [tool.uv.sources]
-shared_utils = {  workspace = true }
+"initpy.shared_utils" = { workspace = true }
 
 [tool.uv]
 package = true

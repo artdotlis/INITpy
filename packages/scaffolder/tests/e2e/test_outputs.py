@@ -8,6 +8,7 @@ The template clone is fed from this repository (``git archive``) and the two
 network/install steps are stubbed, so every other step runs for real.
 """
 
+import json
 import shutil
 import subprocess
 import tomllib
@@ -192,11 +193,32 @@ class TestAllVariants:
         pyproject = tomllib.loads(
             (pkg_dir / "pyproject.toml").read_text(encoding="utf-8")
         )
-        assert pyproject["project"]["name"] == pkg
+        expected = "my-project.my_package" if use_monorepo else pkg
+        assert pyproject["project"]["name"] == expected
         assert pyproject["project"]["version"] == (
             f"{datetime.now().year}.{datetime.now().month:02d}.0"
         )
         assert pyproject["project"]["description"] == "A demo"
+
+    @pytest.mark.parametrize(("use_monorepo", "use_docs", "use_reuse"), _VARIANTS)
+    def test_scoped_package_manifests(
+        self,
+        scaffold: Callable[..., Path],
+        use_monorepo: bool,
+        use_docs: bool,
+        use_reuse: bool,
+    ) -> None:
+        """Only npm packages carry a manifest; its name is scoped."""
+        path = scaffold(use_monorepo=use_monorepo, use_docs=use_docs, use_reuse=use_reuse)
+        py_pkg = path / "packages" / (_PKG_MONO if use_monorepo else _PKG)
+        assert not (py_pkg / "package.json").exists()
+        docs_manifest = path / "packages" / "docs" / "package.json"
+        if not (use_monorepo and use_docs):
+            assert not docs_manifest.exists()
+            return
+        manifest = json.loads(docs_manifest.read_text())
+        assert manifest["name"] == "@my-project/docs"
+        assert manifest["private"] is True
 
     @pytest.mark.parametrize(("use_monorepo", "use_docs", "use_reuse"), _VARIANTS)
     def test_shell_scripts_parse(

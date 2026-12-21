@@ -7,6 +7,7 @@
 from collections.abc import Collection
 from pathlib import Path
 
+from reuse.comment import CommentParseError
 from reuse.comment import CommentStyle
 from reuse.comment import EmptyCommentStyle
 from reuse.comment import get_comment_style
@@ -36,7 +37,7 @@ def _find_spdx_block(
     while start < len(text):
         try:
             comment = style_cls.comment_at_first_character(text[start:])
-        except Exception:
+        except CommentParseError:
             start = next_line(text, start)
             continue
         if contains_reuse_info(comment):

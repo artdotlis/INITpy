@@ -4,7 +4,7 @@
 
 [project]
 classifiers = ["Private :: Do Not Upload"]
-name = "shared-utils"
+name = "initpy.shared_utils"
 version = "2026.12.6"
 description = "Shared library for packages."
 readme = "README.md"
@@ -15,6 +15,9 @@ authors = [
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["shared_utils"]
+
+[tool.uv.build-backend]
+module-name = "shared_utils"
 
 [build-system]
 requires = ["uv_build>=0.11.26,<0.15.0"]

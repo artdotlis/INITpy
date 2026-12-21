@@ -16,10 +16,12 @@ from jinja2.environment import Template as JinjaTemplate
 
 from scaffolder.template import TEMPLATES_DIR, load_template
 from shared_utils.core.names import (
+    dotted_package_name,
     package_env_file,
     package_env_var,
     sanitize_package_name,
     sanitize_package_name_dep_group,
+    scoped_package_name,
 )
 
 _REPO_ROOT = Path(__file__).resolve().parents[4]
@@ -383,6 +385,7 @@ def context() -> dict[str, object]:
     copyright_holder = str(project["author"]["name"])
     return {
         "package_name": package_name,
+        "package_dist_name": dotted_package_name(str(project["name"]), package_name),
         "version": str(project["version"]),
         "description": str(pyproject["project"]["description"]),
         "author_name": copyright_holder,
@@ -392,6 +395,7 @@ def context() -> dict[str, object]:
         "project_name": str(project["name"]),
         "project_slug": sanitize_package_name_dep_group(str(project["name"])),
         "dep_name": sanitize_package_name_dep_group(package_name),
+        "docs_package_name": scoped_package_name(str(project["name"]), "docs"),
         "license": str(pyproject["project"]["license"]),
         "package_env_var": package_env_var(package_name),
         "package_env_file": package_env_file(package_name),

@@ -6,7 +6,6 @@
 
 import os
 import random
-import shutil
 import sys
 from pathlib import Path
 
@@ -38,7 +37,7 @@ def _prompt_project_name(output_dir: str, /) -> str:
         if len(project_name) < 3:
             print("❌ Must be at least 3 characters", file=sys.stderr)
             continue
-        if (Path(output_dir) / project_name).is_dir():
+        if (Path(output_dir) / project_name).exists():
             print(f"❌ '{project_name}' already exists in {output_dir}", file=sys.stderr)
             continue
         return project_name
@@ -66,7 +65,8 @@ def _prompt_package_name(project_name: str, use_monorepo: bool, /) -> str:
 
     A Python-only project is its own package, so the project name is used
     without prompting. In a monorepo the package sits under the root project,
-    so the name is required and must differ from the project name.
+    so the name is required, must differ from the project name and must not
+    collide with the reserved ``docs`` subpackage.
     """
     if not use_monorepo:
         return project_name
@@ -78,6 +78,9 @@ def _prompt_package_name(project_name: str, use_monorepo: bool, /) -> str:
             continue
         if sanitize_package_name(raw) == project:
             print("❌ Package name must differ from the project name", file=sys.stderr)
+            continue
+        if sanitize_package_name(raw) == "docs":
+            print("❌ Package name 'docs' is reserved", file=sys.stderr)
             continue
         return raw
 
@@ -138,13 +141,6 @@ def run_cli() -> None:
         )
         print(f"\n✅ '{project_name}' → {display_path(result.absolute())}")
     except Exception as exc:
-        if not isinstance(exc, FileExistsError):
-            partial = Path(output_dir) / project_name
-            inside = partial.parent.resolve() == Path(output_dir).resolve()
-            if inside and partial.is_dir():
-                shutil.rmtree(partial)
-            elif inside and partial.is_file():
-                partial.unlink()
         print(f"❌ {exc}", file=sys.stderr)
         raise
 

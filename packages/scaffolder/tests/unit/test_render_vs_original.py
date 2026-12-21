@@ -170,7 +170,7 @@ class TestRenderMatchesOriginal:
         """
         rendered = tomllib.loads(root_package_toml_jinja.render(context))
         package_name = str(context["package_name"])
-        assert rendered["project"]["name"] == package_name
+        assert rendered["project"]["name"] == context["package_dist_name"]
         assert rendered["project"]["description"] == context["description"]
         assert rendered["project"]["authors"] == [
             {"name": context["author_name"], "email": context["author_email"]}

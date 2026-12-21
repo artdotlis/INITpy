@@ -111,6 +111,84 @@ class TestRun:
             run(_args(tmp_path))
         assert (target / "keep.txt").read_text() == "data"
 
+    def test_refuses_file_output_path(
+        self, tmp_path: Path, pipeline: tuple[dict[str, MagicMock], list[str]]
+    ) -> None:
+        """Raise instead of touching an existing file at the target path."""
+        del pipeline
+        target = tmp_path / "My Project"
+        target.write_text("data")
+        with pytest.raises(FileExistsError, match="not a directory"):
+            run(_args(tmp_path))
+        assert target.read_text() == "data"
+
+    def test_failure_keeps_existing_dir_on_validation_error(
+        self, tmp_path: Path, pipeline: tuple[dict[str, MagicMock], list[str]]
+    ) -> None:
+        """Never delete a pre-existing target when validation fails first."""
+        del pipeline
+        target = tmp_path / "My Project"
+        target.mkdir()
+        (target / "keep.txt").write_text("data")
+        with pytest.raises(ValueError, match="copyright holder"):
+            run(_args(tmp_path, copyright='bad"quote'))
+        assert (target / "keep.txt").read_text() == "data"
+
+    @pytest.mark.parametrize(
+        ("use_reuse", "use_copyright", "copyright"),
+        [
+            pytest.param(True, False, "  ", id="reuse-empty"),
+            pytest.param(False, True, "", id="placeholder-empty"),
+        ],
+    )
+    def test_rejects_empty_copyright_when_required(
+        self,
+        tmp_path: Path,
+        pipeline: tuple[dict[str, MagicMock], list[str]],
+        use_reuse: bool,
+        use_copyright: bool,
+        copyright: str,
+    ) -> None:
+        """Refuse an empty copyright holder when a header or license needs it."""
+        del pipeline
+        with pytest.raises(ValueError, match="copyright holder is required"):
+            run(
+                _args(
+                    tmp_path,
+                    copyright=copyright,
+                    use_reuse=use_reuse,
+                    use_copyright=use_copyright,
+                )
+            )
+        assert not (tmp_path / "My Project").exists()
+
+    def test_failure_removes_partial_output(
+        self, tmp_path: Path, pipeline: tuple[dict[str, MagicMock], list[str]]
+    ) -> None:
+        """Remove the partially scaffolded output directory on failure."""
+        mocks, _ = pipeline
+        mocks["clone_git"].side_effect = RuntimeError("boom")
+        with pytest.raises(RuntimeError, match="boom"):
+            run(_args(tmp_path))
+        assert not (tmp_path / "My Project").exists()
+
+    def test_rejects_reserved_docs_package_name(
+        self, tmp_path: Path, pipeline: tuple[dict[str, MagicMock], list[str]]
+    ) -> None:
+        """Refuse a monorepo package name that collides with the docs subpackage."""
+        del pipeline
+        with pytest.raises(ValueError, match="reserved for the docs subpackage"):
+            run(_args(tmp_path, package_name="docs"))
+        assert not (tmp_path / "My Project").exists()
+
+    def test_allows_docs_package_name_in_flat_layout(
+        self, tmp_path: Path, pipeline: tuple[dict[str, MagicMock], list[str]]
+    ) -> None:
+        """A python-only project may use the name docs; no subpackage collides."""
+        mocks, _ = pipeline
+        run(_args(tmp_path, package_name="docs", use_monorepo=False))
+        assert mocks["write_package_files"].call_args.args[1] == "docs"
+
     def test_clones_template_at_ref(
         self, tmp_path: Path, pipeline: tuple[dict[str, MagicMock], list[str]]
     ) -> None:

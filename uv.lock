@@ -9,8 +9,8 @@ exclude-newer-span = "P3D"
 [manifest]
 members = [
     "initpy",
-    "scaffolder",
-    "shared-utils",
+    "initpy-scaffolder",
+    "initpy-shared-utils",
 ]
 
 [[package]]
@@ -336,8 +336,8 @@ docs = [
     { name = "griffe2md" },
 ]
 mono = [
-    { name = "scaffolder" },
-    { name = "shared-utils" },
+    { name = "initpy-scaffolder" },
+    { name = "initpy-shared-utils" },
 ]
 test = [
     { name = "charset-normalizer" },
@@ -361,14 +361,36 @@ dev = [
 ]
 docs = [{ name = "griffe2md", specifier = "==1.5.1" }]
 mono = [
-    { name = "scaffolder", editable = "packages/scaffolder" },
-    { name = "shared-utils", editable = "packages/shared_utils" },
+    { name = "initpy-scaffolder", editable = "packages/scaffolder" },
+    { name = "initpy-shared-utils", editable = "packages/shared_utils" },
 ]
 test = [
     { name = "charset-normalizer", specifier = "==3.5.3" },
     { name = "coverage", specifier = "==7.18.0" },
     { name = "pytest", specifier = "==9.2.0" },
 ]
+
+[[package]]
+name = "initpy-scaffolder"
+version = "2026.12.6"
+source = { editable = "packages/scaffolder" }
+dependencies = [
+    { name = "initpy-shared-utils" },
+    { name = "jinja2" },
+    { name = "reuse" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "initpy-shared-utils", editable = "packages/shared_utils" },
+    { name = "jinja2", specifier = "==3.1.6" },
+    { name = "reuse", specifier = "==6.3.0" },
+]
+
+[[package]]
+name = "initpy-shared-utils"
+version = "2026.12.6"
+source = { editable = "packages/shared_utils" }
 
 [[package]]
 name = "jinja2"
@@ -730,28 +752,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/4b/9d/18ba9730addfc7554c70d6f171fb8dc2c08e774d9fb2b98e7946ef845c59/ruff-0.17.6-py3-none-win_amd64.whl", hash = "sha256:9cd2fd9923e9806b8b6b67a3469e2258e84bd4d21e45d5a1a690afdfb9c8e57d", size = 10365847, upload-time = "2026-11-19T15:56:23.582Z" },
     { url = "https://files.pythonhosted.org/packages/70/8a/59c33e2a64a4f9672f7f842a0dc522915cfbbaffd13d37d0cec57d1c5c5d/ruff-0.17.6-py3-none-win_arm64.whl", hash = "sha256:d8b14e1473dc86ab9069cf7a2ba5041dc012f59110201844ed04cfddf07055a0", size = 9926224, upload-time = "2026-11-19T15:56:25.269Z" },
 ]
-
-[[package]]
-name = "scaffolder"
-version = "2026.12.6"
-source = { editable = "packages/scaffolder" }
-dependencies = [
-    { name = "jinja2" },
-    { name = "reuse" },
-    { name = "shared-utils" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "jinja2", specifier = "==3.1.6" },
-    { name = "reuse", specifier = "==6.3.0" },
-    { name = "shared-utils", editable = "packages/shared_utils" },
-]
-
-[[package]]
-name = "shared-utils"
-version = "2026.12.6"
-source = { editable = "packages/shared_utils" }
 
 [[package]]
 name = "shellcheck-py"
