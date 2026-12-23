@@ -5,7 +5,7 @@
 [project]
 classifiers = ["Private :: Do Not Upload"]
 name = "initpy.scaffolder"
-version = "2026.12.6"
+version = "2026.12.7"
 description = "Automation suite for INITpy-based projects."
 readme = "README.md"
 authors = [

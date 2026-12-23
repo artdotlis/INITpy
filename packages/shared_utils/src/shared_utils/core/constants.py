@@ -6,5 +6,5 @@
 
 from typing import Final
 
-VERSION: Final[str] = "2026.12.6"
+VERSION: Final[str] = "2026.12.7"
 """Release version, kept in sync with ``pyproject.toml`` by ``bin/install/bump.sh``."""

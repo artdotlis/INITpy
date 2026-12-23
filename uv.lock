@@ -316,7 +316,7 @@ wheels = [
 
 [[package]]
 name = "initpy"
-version = "2026.12.6"
+version = "2026.12.7"
 source = { virtual = "." }
 default-groups = ["mono"]
 
@@ -372,7 +372,7 @@ test = [
 
 [[package]]
 name = "initpy-scaffolder"
-version = "2026.12.6"
+version = "2026.12.7"
 source = { editable = "packages/scaffolder" }
 dependencies = [
     { name = "initpy-shared-utils" },
@@ -389,7 +389,7 @@ requires-dist = [
 
 [[package]]
 name = "initpy-shared-utils"
-version = "2026.12.6"
+version = "2026.12.7"
 source = { editable = "packages/shared_utils" }
 
 [[package]]
