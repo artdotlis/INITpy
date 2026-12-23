@@ -5,7 +5,7 @@
 [project]
 classifiers = ["Private :: Do Not Upload"]
 name = "initpy.shared_utils"
-version = "2026.12.6"
+version = "2026.12.7"
 description = "Shared library for packages."
 readme = "README.md"
 requires-python = ">=3.14,<4"

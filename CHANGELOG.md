@@ -4,6 +4,13 @@ SPDX-FileCopyrightText: 2026 Artur Lissin
 SPDX-License-Identifier: CC0-1.0
 -->
 
+## v2026.12.7 (2026-12-23)
+
+### Fix
+
+- reject project names escaping the output dir in the prompt
+- harden scaffolder failure handling and target validation
+
 ## v2026.12.6 (2026-12-20)
 
 ### Fix
