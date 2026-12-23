@@ -31,13 +31,23 @@ def _prompt_yes_no(prompt: str, /) -> bool:
 
 
 def _prompt_project_name(output_dir: str, /) -> str:
-    """Prompt for a project name that is not already a folder in output_dir."""
+    """Prompt for a project name inside output_dir that is not taken.
+
+    Names that would escape the output directory are rejected up front; the
+    ``exists`` check alone cannot do this because Windows resolves ``..``
+    components lexically even when the parent directory does not exist.
+    """
+    output_dir_path = Path(output_dir)
     while True:
         project_name = input("Project name: ").strip()
         if len(project_name) < 3:
             print("❌ Must be at least 3 characters", file=sys.stderr)
             continue
-        if (Path(output_dir) / project_name).exists():
+        target = output_dir_path / project_name
+        if target.resolve().parent != output_dir_path.resolve():
+            print("❌ Project name escapes the output directory", file=sys.stderr)
+            continue
+        if target.exists():
             print(f"❌ '{project_name}' already exists in {output_dir}", file=sys.stderr)
             continue
         return project_name
