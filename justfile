@@ -35,10 +35,11 @@ run-act:
 
 run-checks:
     if [ "$DISABLE_GIT_ADD" = "1" ]; then \
-        "$UVE" run lefthook run pre-commit --all-files -f --no-stage-fixed; \
+        FLAGS="--no-stage-fixed"; \
     else \
-        "$UVE" run lefthook run pre-commit --all-files -f; \
-    fi
+        FLAGS=""; \
+    fi; \
+    "$UVE" run lefthook run pre-commit --all-files -f $FLAGS
 
 run-docs:
     "$UVE" run griffe2md scaffolder -o "$DOCS_REF_DIR/scaffolder.md"
@@ -75,8 +76,9 @@ update:
     cd "$PKG_DOC" && "$PNPME" update
 
 com:
-    if [ -f .commit_msg ] && [ -s .commit_msg ]; then \
-        "$EDITOR" .commit_msg; \
+    EDITOR="${EDITOR:-vi}"; \
+    if [ -s .commit_msg ]; then \
+        $EDITOR .commit_msg || exit 1; \
         git commit -F .commit_msg && rm -f .commit_msg; \
     else \
         "$UVE" run cz commit --write-message-to-file .commit_msg && rm -f .commit_msg; \
